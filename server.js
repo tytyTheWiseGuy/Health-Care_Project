@@ -1,5 +1,6 @@
 // Imports
 const express = require('express');
+const expressLayouts = require('express-ejs-layouts');
 const path = require('path');
 const bodyParser = require('body-parser');
 
@@ -22,6 +23,10 @@ app.set('views', path.join(__dirname, 'views'));
 // Use public folder for static content
 app.use(express.static('public'));
 
+// Enable use of layouts in ejs
+app.use(expressLayouts);
+app.set('layout', 'layouts/basePage');
+
 // Use body-parser middleware to parse URL-encoded and JSON data sent via POST requests.
 // The { extended: false } option tells body-parser to use the classic encoding.
 // !! It's important that these middlewares are defined BEFORE the routes.
@@ -35,6 +40,11 @@ app.use(bodyParser.json());
 // Load static index page:
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// Load static index page:
+app.get('/test', (req, res) => {
+    res.render('test');
 });
 
 
