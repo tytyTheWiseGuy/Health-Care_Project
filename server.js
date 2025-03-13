@@ -1,7 +1,11 @@
-// Import the Express module, which is a framework for building web applications in Node.js.
+// Imports
 const express = require('express');
 const path = require('path');
 const bodyParser = require('body-parser');
+
+// Local modules
+const config = require('./config')
+
 
 /********************************
  * Express Setup
@@ -9,11 +13,11 @@ const bodyParser = require('body-parser');
 
 // Create an instance of an Express application. This app object will be used to define routes and middleware.
 const app = express();
-const PORT = 3000;
+const PORT = config.WEBAPP_PORT;
 
 // Set EJS as the view engine
 app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'view_templates'));
+app.set('views', path.join(__dirname, 'views'));
 
 // Use public folder for static content
 app.use(express.static('public'));
