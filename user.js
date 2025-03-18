@@ -24,3 +24,15 @@ class Patient extends UserAccount{
         this.healthProv = healthProv;
     }
 }
+
+class Admin extends UserAccount{
+    constructor(username, email, phone, password, name, dateOfBirth, patientResponse, surveyData, affiliation, rating){
+        super(username, email, phone, password);
+        this.name = name;
+        this.dateOfBirth = dateOfBirth;
+        this.patientResponse = patientResponse;
+        this.surveyData = surveyData;
+        this.affiliation = affiliation;
+        this.rating = rating;
+    }
+}
