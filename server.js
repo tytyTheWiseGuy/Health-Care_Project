@@ -1,8 +1,10 @@
 // Imports
+const fs = require('fs');
 const express = require('express');
 const expressLayouts = require('express-ejs-layouts');
 const path = require('path');
 const bodyParser = require('body-parser');
+const morgan = require('morgan')
 
 // Local modules
 const config = require('./config')
@@ -32,6 +34,10 @@ app.set('layout', 'layouts/basePage');
 // !! It's important that these middlewares are defined BEFORE the routes.
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
+
+// Use Morgan for logging
+var accessLogStream = fs.createWriteStream(path.join(__dirname, config.LOG_FILE), { flags: 'a' })
+app.use(morgan('combined', { stream: accessLogStream }))
 
 /********************************
  * Page Routes

@@ -1,3 +1,4 @@
 // Pulls configuration from env vars into constants
 
 exports['WEBAPP_PORT'] = process.env['SERVER_PORT'] || 3000;
+exports['LOG_FILE'] = process.env['LOG_FILE'] || 'access.log';

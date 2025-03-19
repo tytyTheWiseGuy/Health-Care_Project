@@ -1,0 +1,2 @@
+::ffff:127.0.0.1 - - [19/Mar/2025:00:39:28 +0000] "GET /test HTTP/1.1" 200 237 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0"
+::ffff:127.0.0.1 - - [19/Mar/2025:00:39:28 +0000] "GET /favicon.ico HTTP/1.1" 404 150 "http://localhost:3000/test" "Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0"
