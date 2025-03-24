@@ -25,6 +25,9 @@ app.set('views', path.join(__dirname, 'views'));
 // Use public folder for static content
 app.use(express.static('public'));
 
+// Use Bootstrap
+app.use('/bootstrap', express.static(__dirname + '/node_modules/bootstrap/dist/'));
+
 // Enable use of layouts in ejs
 app.use(expressLayouts);
 app.set('layout', 'layouts/basePage');
@@ -43,14 +46,9 @@ app.use(morgan('combined', { stream: accessLogStream }))
  * Page Routes
  */
 
-// Load static index page:
+// Load index page:
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-// Load static index page:
-app.get('/test', (req, res) => {
-    res.render('test');
+    res.render('index');
 });
 
 
