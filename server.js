@@ -1,0 +1,59 @@
+// Imports
+const fs = require('fs');
+const express = require('express');
+const expressLayouts = require('express-ejs-layouts');
+const path = require('path');
+const bodyParser = require('body-parser');
+const morgan = require('morgan')
+
+// Local modules
+const config = require('./config')
+
+
+/********************************
+ * Express Setup
+ */
+
+// Create an instance of an Express application. This app object will be used to define routes and middleware.
+const app = express();
+const PORT = config.WEBAPP_PORT;
+
+// Set EJS as the view engine
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+// Use public folder for static content
+app.use(express.static('public'));
+
+// Use Bootstrap
+app.use('/bootstrap', express.static(__dirname + '/node_modules/bootstrap/dist/'));
+
+// Enable use of layouts in ejs
+app.use(expressLayouts);
+app.set('layout', 'layouts/basePage');
+
+// Use body-parser middleware to parse URL-encoded and JSON data sent via POST requests.
+// The { extended: false } option tells body-parser to use the classic encoding.
+// !! It's important that these middlewares are defined BEFORE the routes.
+app.use(bodyParser.urlencoded({ extended: false }));
+app.use(bodyParser.json());
+
+// Use Morgan for logging
+var accessLogStream = fs.createWriteStream(path.join(__dirname, config.LOG_FILE), { flags: 'a' })
+app.use(morgan('combined', { stream: accessLogStream }))
+
+/********************************
+ * Page Routes
+ */
+
+// Load index page:
+app.get('/', (req, res) => {
+    res.render('index');
+});
+
+
+// Start the server and make it listen on the specified port.
+// Once the server starts, it logs a message to the console indicating where it is running.
+app.listen(PORT, () => {
+    console.log(`Server is running at http://localhost:${PORT}`);
+});
