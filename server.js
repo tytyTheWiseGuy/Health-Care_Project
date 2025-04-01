@@ -6,6 +6,7 @@ const path = require('path');
 const bodyParser = require('body-parser');
 const morgan = require('morgan');
 const sass = require('sass');
+const { I18n } = require('i18n');
 
 // Local modules
 const config = require('./config')
@@ -13,6 +14,12 @@ const config = require('./config')
 
 // Compile CSS
 let compressedCss = sass.compile("scss/custom.scss", {style: "compressed"});
+
+// Set up localization
+const i18n = new I18n({
+    locales: ['en'],
+    directory: path.join(__dirname, 'locales')
+});
 
 /********************************
  * Express Setup
@@ -36,6 +43,9 @@ app.use('/bootstrap', express.static(__dirname + '/node_modules/bootstrap/dist/'
 app.use(expressLayouts);
 app.set('layout', 'layouts/basePage');
 
+// Init i18n middleware
+app.use(i18n.init);
+
 // Use body-parser middleware to parse URL-encoded and JSON data sent via POST requests.
 // The { extended: false } option tells body-parser to use the classic encoding.
 // !! It's important that these middlewares are defined BEFORE the routes.
@@ -54,7 +64,8 @@ app.use(morgan('combined', { stream: accessLogStream }))
 app.get('/', (req, res) => {
     res.render('index',
         {
-            "active": "home"
+            "active": "home",
+            "res": res
         }
     );
 });
@@ -63,7 +74,8 @@ app.get('/', (req, res) => {
 app.get('/login', (req, res) => {
     res.render('login',
         {
-            "active": "login"
+            "active": "login",
+            "res": res
         }
     );
 });
@@ -72,7 +84,8 @@ app.get('/login', (req, res) => {
 app.get('/report', (req, res) => {
     res.render('report',
         {
-            "active": "report"
+            "active": "report",
+            "res": res
         }
     );
 });
