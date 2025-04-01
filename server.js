@@ -52,12 +52,29 @@ app.use(morgan('combined', { stream: accessLogStream }))
 
 // Load index page:
 app.get('/', (req, res) => {
-    res.render('index');
+    res.render('index',
+        {
+            "active": "home"
+        }
+    );
 });
 
 // Load login page:
 app.get('/login', (req, res) => {
-    res.render('login');
+    res.render('login',
+        {
+            "active": "login"
+        }
+    );
+});
+
+// Load reports page:
+app.get('/report', (req, res) => {
+    res.render('report',
+        {
+            "active": "report"
+        }
+    );
 });
 
 // Load compiled stylesheet:

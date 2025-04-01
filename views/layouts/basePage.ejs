@@ -21,13 +21,13 @@
               <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="/">Home</a>
+                        <a class="nav-link <%- (active==="home") ? "active" : "" %>" aria-current="page" href="/">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" aria-current="page" href="/report">Healthcare Reports</a>
+                        <a class="nav-link <%- (active==="report") ? "active" : "" %>" aria-current="page" href="/report">Healthcare Reports</a>
                     </li>
                     <li class="nav-item">
-                           <a class="nav-link" aria-current="page" href="/login">Login</a>
+                           <a class="nav-link <%- (active==="login") ? "active" : "" %>" aria-current="page" href="/login">Login</a>
                     </li>
                 </ul>
                 <form class="d-flex" role="search">
