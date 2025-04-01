@@ -11,27 +11,35 @@
         <!-- Page-specific head stuff -->
         <%- pageHead %>
     </head>
-    <body>
-        <nav class="navbar bg-dark navbar-dark navbar-default navbar-static-top">
-            <a class="navbar-brand" href="#">Healthcare Helper</a>
-
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar-def" aria-controls="navbar-def" aria-expanded="false" aria-label="Toggle navigation">
+    <body class="bg-body-tertiary">
+        <nav class="navbar navbar-expand-lg navbar-fixed-top bg-dark navbar-dark">
+            <div class="container-fluid">
+              <a class="navbar-brand" href="#">Healthcare Helper</a>
+              <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="container" id="navbar-def">
-                <ul class="navbar-nav">
-                    <li class="active">
-                        <a href="/">Home</a>
+              </button>
+              <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="/">Home</a>
                     </li>
-                    <li>
-                        <a href="/">A Different Home</a>
+                    <li class="nav-item">
+                        <a class="nav-link" aria-current="page" href="/report">Healthcare Reports</a>
+                    </li>
+                    <li class="nav-item">
+                           <a class="nav-link" aria-current="page" href="/login">Login</a>
                     </li>
                 </ul>
+                <form class="d-flex" role="search">
+                  <input class="form-control me-2" type="search" placeholder="Search facilities" aria-label="Search">
+                  <button class="btn btn-outline-success" type="submit">Search</button>
+                </form>
+              </div>
             </div>
         </nav>
-        <div class="container-fluid">
+
+        <main role="main" class="container">
             <%- pageBody %>
-        </div>
+        </main>
     </body>
 </html>
