@@ -4,17 +4,23 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
     
-        <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css" />
-        <link rel="stylesheet" href="/css/stylesheet.css" />
+        <link rel="stylesheet" href="/css/compiled.css" />
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
         <script src="/bootstrap/js/bootstrap.bundle.min.js"></script>
-
+        
         <!-- Page-specific head stuff -->
         <%- pageHead %>
     </head>
     <body>
-        <nav class="navbar navbar-default navbar-static-top">
-            <div class="container">
-                <ul class="nav navbar-nav">
+        <nav class="navbar bg-dark navbar-dark navbar-default navbar-static-top">
+            <a class="navbar-brand" href="#">Healthcare Helper</a>
+
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar-def" aria-controls="navbar-def" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="container" id="navbar-def">
+                <ul class="navbar-nav">
                     <li class="active">
                         <a href="/">Home</a>
                     </li>
