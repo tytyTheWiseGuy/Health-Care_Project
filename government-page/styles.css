@@ -1,0 +1,157 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root {
+    --accent-color: #009688; /* Teal */
+    --base-color: white;
+    --text-color: #2E2B41;
+    --input-color: #E0F2F1; /* Light teal background */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-family: Roboto, sans-serif;
+    font-size: 12pt;
+    color: var(--text-color);
+    text-align: center;
+}
+
+body {
+    min-height: 100vh;
+    background-image: url(background.jpg/pexels-jplenio-1103970.jpg);
+    background-size: cover;
+    background-position: right;
+    overflow: hidden;
+}
+
+.wrapper {
+    box-sizing: border-box;
+    background-color: var(--base-color);
+    height: 100vh;
+    width: max(40%, 600px);
+    padding: 10px;
+    border-radius: 0 20px 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 4px 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    font-size: 3rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--accent-color);
+}
+
+form {
+    width: min(400px, 100%);
+    margin-top: 20px;
+    margin-bottom: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+form > div {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+form label {
+    flex-shrink: 0;
+    height: 50px;
+    width: 50px;
+    background-color: var(--accent-color);
+    color: var(--base-color);
+    border-radius: 10px 0 0 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: 500;
+}
+
+form input {
+    box-sizing: border-box;
+    flex-grow: 1;
+    min-width: none;
+    height: 50px;
+    padding: 1em;
+    font: inherit;
+    border-radius: 0 10px 10px 0;
+    border: 2px solid var(--accent-color);
+    background-color: var(--input-color);
+    transition: 150ms ease-in-out;
+}
+
+/* Ensuring input fields change border color on hover */
+form input:hover {
+    border-color: #00796B; /* Darker teal */
+}
+
+/* Ensure input fields highlight when focused */
+form input:focus {
+    border-color: #005f56; /* Even darker teal */
+    outline: none;
+}
+
+/* Change label color when the input is focused */
+div:has(input:focus) label {
+    background-color: #005f56; /* Darker teal for contrast */
+}
+
+/* Fix button hover effect */
+form button {
+    margin-top: 10px;
+    border: none;
+    border-radius: 1000px;
+    padding: .85em 4em;
+    background-color: var(--accent-color);
+    color: var(--base-color);
+    font: inherit;
+    font-weight: 600;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease; /* Added smooth transition */
+}
+
+/* Change button color on hover */
+form button:hover {
+    background-color: #00796B; /* Darker teal */
+    transform: scale(1.05); /* Slight pop-out effect */
+}
+
+/* Button focus state */
+form button:focus {
+    outline: none;
+    background-color: #005f56;
+}
+
+/* Ensure error highlighting works */
+form div.incorrect label {
+    background-color: #f06272 !important;
+}
+
+form div.incorrect input {
+    border-color: #f06272 !important;
+}
+
+/* Error message styling */
+#error-message {
+    color: #f06272; 
+}
+
+
+@media(max-width: 1100px){
+    .wrapper{
+        width: min(600px, 100%);
+        border-radius: 0;
+    }
+}
