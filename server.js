@@ -55,6 +55,11 @@ app.get('/', (req, res) => {
     res.render('index');
 });
 
+// Load login page:
+app.get('/login', (req, res) => {
+    res.render('login');
+});
+
 // Load compiled stylesheet:
 app.get('/css/compiled.css', (req, res) => {
 
