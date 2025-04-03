@@ -4,11 +4,15 @@ const express = require('express');
 const expressLayouts = require('express-ejs-layouts');
 const path = require('path');
 const bodyParser = require('body-parser');
-const morgan = require('morgan')
+const morgan = require('morgan');
+const sass = require('sass');
 
 // Local modules
 const config = require('./config')
 
+
+// Compile CSS
+let compressedCss = sass.compile("scss/custom.scss", {style: "compressed"});
 
 /********************************
  * Express Setup
@@ -48,7 +52,40 @@ app.use(morgan('combined', { stream: accessLogStream }))
 
 // Load index page:
 app.get('/', (req, res) => {
-    res.render('index');
+    res.render('index',
+        {
+            "active": "home"
+        }
+    );
+});
+
+// Load login page:
+app.get('/login', (req, res) => {
+    res.render('login',
+        {
+            "active": "login"
+        }
+    );
+});
+
+// Load reports page:
+app.get('/report', (req, res) => {
+    res.render('report',
+        {
+            "active": "report"
+        }
+    );
+});
+
+// Load compiled stylesheet:
+app.get('/css/compiled.css', (req, res) => {
+
+    if(config.DEBUG) {  // Only for debug, recompile stylesheet onload
+        compressedCss = sass.compile("scss/custom.scss", {style: "compressed"});
+    }
+
+    res.set('Content-Type', 'text/css');
+    res.send(compressedCss.css);
 });
 
 

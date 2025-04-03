@@ -1,0 +1,26 @@
+<%- contentFor('pageHead') %>
+<title>Log In</title>
+<%- contentFor('pageBody') %>
+
+<h1>User Log In</h1>
+
+<form>
+    <div class="mb-3">
+        <label for="inpPhone" class="form-label">Phone number with country code</label>
+        <input type="text" class="form-control" id="inpPhone" placeholder="+1 603-123-4567" required>
+    </div>
+    <div class="mb-3">
+        <label for="inpType" class="form-label">Type of login</label>
+        <select class="form-control form-select" id="inpPhone" aria-describedby="typeHelp" required>
+            <option value="admin">System Administrator</option>
+            <option value="med-fac">Medical Facility or Practitioner</option>
+        </select>
+        <div id="typeHelp" class="form-text">What kind of account do you have with us?</div>
+    </div>
+    <div class="mb-3">
+        <label for="inpPwd" class="form-label">Password</label>
+        <input type="password" class="form-control" id="inpPwd" required>
+    </div>
+
+    <input type="submit" class="btn btn-primary" value="Log In">
+</form>
