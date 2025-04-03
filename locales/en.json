@@ -1,5 +1,10 @@
 {
-    "apptitle":"Healthcare Helper",
-    "welcome":"Welcome!",
-    "introduction":"A short paragraph introducing the platform."
+	"apptitle": "Healthcare Helper",
+	"search": "Search",
+	"search-facilities": "Search Facilities",
+	"nav-home": "Home",
+	"nav-reports": "Healthcare Reports",
+	"nav-login": "Login",
+	"welcome": "Welcome!",
+	"home-introduction": "Healthcare helper is a solution for improving transparency between citizens, the government, and healthcare systems."
 }

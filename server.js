@@ -17,9 +17,10 @@ let compressedCss = sass.compile("scss/custom.scss", {style: "compressed"});
 
 // Set up localization
 const i18n = new I18n({
-    locales: ['en'],
+    locales: ['en', 'sp'],
     directory: path.join(__dirname, 'locales')
 });
+
 
 /********************************
  * Express Setup
@@ -45,6 +46,14 @@ app.set('layout', 'layouts/basePage');
 
 // Init i18n middleware
 app.use(i18n.init);
+
+
+app.use((req, res, next) => {
+    if(req.query['lang']) {
+        i18n.setLocale(req, req.query['lang']);
+    }
+    next();
+});
 
 // Use body-parser middleware to parse URL-encoded and JSON data sent via POST requests.
 // The { extended: false } option tells body-parser to use the classic encoding.
