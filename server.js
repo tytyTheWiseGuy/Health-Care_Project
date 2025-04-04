@@ -6,6 +6,8 @@ const path = require('path');
 const bodyParser = require('body-parser');
 const morgan = require('morgan');
 const sass = require('sass');
+const { I18n } = require('i18n');
+var cookieParser = require('cookie-parser')
 
 // Local modules
 const config = require('./config')
@@ -13,6 +15,13 @@ const config = require('./config')
 
 // Compile CSS
 let compressedCss = sass.compile("scss/custom.scss", {style: "compressed"});
+
+// Set up localization
+const i18n = new I18n({
+    locales: ['en', 'sp'],
+    directory: path.join(__dirname, 'locales')
+});
+
 
 /********************************
  * Express Setup
@@ -36,6 +45,24 @@ app.use('/bootstrap', express.static(__dirname + '/node_modules/bootstrap/dist/'
 app.use(expressLayouts);
 app.set('layout', 'layouts/basePage');
 
+// Init i18n middleware
+app.use(i18n.init);
+
+// Need cookie parser before using
+app.use(cookieParser());
+
+// Middleware to handle changing i18n language
+app.use((req, res, next) => {
+    if(req.cookies && req.cookies['lang']) {  // Get locale from cookie if set explicitly
+        i18n.setLocale(req, req.cookies['lang']);
+    }
+    if(req.query['lang']) {  // Allow setting locale explicitly, stored in a cookie
+        i18n.setLocale(req, req.query['lang']);
+        res.cookie('lang', req.query['lang'], { maxAge: 900000, httpOnly: true });
+    }
+    next();
+});
+
 // Use body-parser middleware to parse URL-encoded and JSON data sent via POST requests.
 // The { extended: false } option tells body-parser to use the classic encoding.
 // !! It's important that these middlewares are defined BEFORE the routes.
@@ -54,7 +81,8 @@ app.use(morgan('combined', { stream: accessLogStream }))
 app.get('/', (req, res) => {
     res.render('index',
         {
-            "active": "home"
+            "active": "home",
+            "res": res
         }
     );
 });
@@ -63,7 +91,8 @@ app.get('/', (req, res) => {
 app.get('/login', (req, res) => {
     res.render('login',
         {
-            "active": "login"
+            "active": "login",
+            "res": res
         }
     );
 });
@@ -72,7 +101,8 @@ app.get('/login', (req, res) => {
 app.get('/report', (req, res) => {
     res.render('report',
         {
-            "active": "report"
+            "active": "report",
+            "res": res
         }
     );
 });
