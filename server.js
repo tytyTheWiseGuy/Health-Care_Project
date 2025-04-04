@@ -7,6 +7,7 @@ const bodyParser = require('body-parser');
 const morgan = require('morgan');
 const sass = require('sass');
 const { I18n } = require('i18n');
+var cookieParser = require('cookie-parser')
 
 // Local modules
 const config = require('./config')
@@ -47,10 +48,17 @@ app.set('layout', 'layouts/basePage');
 // Init i18n middleware
 app.use(i18n.init);
 
+// Need cookie parser before using
+app.use(cookieParser());
 
+// Middleware to handle changing i18n language
 app.use((req, res, next) => {
-    if(req.query['lang']) {
+    if(req.cookies && req.cookies['lang']) {  // Get locale from cookie if set explicitly
+        i18n.setLocale(req, req.cookies['lang']);
+    }
+    if(req.query['lang']) {  // Allow setting locale explicitly, stored in a cookie
         i18n.setLocale(req, req.query['lang']);
+        res.cookie('lang', req.query['lang'], { maxAge: 900000, httpOnly: true });
     }
     next();
 });
