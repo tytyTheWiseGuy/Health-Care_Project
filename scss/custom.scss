@@ -1,12 +1,12 @@
 // Import core bootstrap stuff
-@import "../node_modules/bootstrap/scss/functions";
+@use "../node_modules/bootstrap/scss/functions";
 
 // Default variable overrides
 // $body-bg: #000;
 // $body-color: #111;
 
 // Import the rest of Bootstrap
-@import "../node_modules/bootstrap/scss/bootstrap";
+@use "../node_modules/bootstrap/scss/bootstrap";
 
 
 // Bootstrap-independent, main styling
