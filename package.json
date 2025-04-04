@@ -19,13 +19,13 @@
   },
   "homepage": "https://github.com/cs-205-s25/project-1-d#readme",
   "dependencies": {
-    "bootstrap": "^5.3.3",
+    "bootstrap": "^5.3.4",
     "cookie-parser": "^1.4.7",
     "ejs": "^3.1.10",
     "express": "^4.21.2",
     "express-ejs-layouts": "^2.5.1",
     "i18n": "^0.15.1",
     "morgan": "^1.10.0",
-    "sass": "^1.86.1"
+    "sass": "1.77.6"
   }
 }
