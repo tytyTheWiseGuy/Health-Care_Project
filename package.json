@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/cs-205-s25/project-1-d#readme",
   "dependencies": {
+    "better-sqlite3": "^11.9.1",
     "bootstrap": "^5.3.4",
     "cookie-parser": "^1.4.7",
     "ejs": "^3.1.10",

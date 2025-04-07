@@ -104,6 +104,17 @@ class Survey {
         }
     }
 
+    findAll() {
+        try {
+            const query = 'SELECT * FROM Survey';
+            const stmt = this.db.prepare(query);
+            return stmt.all();
+        } catch (error) {
+            console.error('Error finding surveys by uploader:', error);
+            throw error;
+        }
+    }
+
     findByModerator(userId) {
         try {
             const query = 'SELECT * FROM Survey WHERE moderatedBy = ?';
