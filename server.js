@@ -7,10 +7,14 @@ const bodyParser = require('body-parser');
 const morgan = require('morgan');
 const sass = require('sass');
 const { I18n } = require('i18n');
-var cookieParser = require('cookie-parser')
+var cookieParser = require('cookie-parser');
+
+// Import models
+const SurveyModel = require('./models/Survey');
 
 // Local modules
-const config = require('./config')
+const config = require('./config');
+const { connectToDatabase } = require('./database');
 
 
 // Compile CSS
@@ -80,6 +84,11 @@ app.use(bodyParser.json());
 var accessLogStream = fs.createWriteStream(path.join(__dirname, config.LOG_FILE), { flags: 'a' })
 app.use(morgan('combined', { stream: accessLogStream }))
 
+// Initialize DB Models
+const db = connectToDatabase();
+
+const surveyModel = new SurveyModel(db);
+
 /********************************
  * Page Routes
  */
@@ -106,10 +115,14 @@ app.get('/login', (req, res) => {
 
 // Load reports page:
 app.get('/report', (req, res) => {
+
+    const allSurveys = surveyModel.findAll();
+
     res.render('report',
         {
             "active": "report",
-            "res": res
+            "res": res,
+            "surveys": allSurveys
         }
     );
 });

@@ -1,26 +1,45 @@
 <%- contentFor('pageHead') %>
 <title>Log In</title>
+
 <%- contentFor('pageBody') %>
+<body class="d-flex justify-content-center align-items-center min-vh-100 bg-light">
+    <div class="container p-4 bg-white rounded shadow" style="max-width: 500px;">
+        <h1 class="text-center text-primary mb-4">User Login</h1>
+       
 
-<h1>User Log In</h1>
+        <form method="POST" action="/login">
+            <div class="mb-3">
+                <label for="inpPhone" class="form-label">Phone number with country code</label>
+                <input type="text" class="form-control" id="inpPhone" name="phone" placeholder="+1 603-123-4567" required>
+            </div>
 
-<form>
-    <div class="mb-3">
-        <label for="inpPhone" class="form-label">Phone number with country code</label>
-        <input type="text" class="form-control" id="inpPhone" placeholder="+1 603-123-4567" required>
-    </div>
-    <div class="mb-3">
-        <label for="inpType" class="form-label">Type of login</label>
-        <select class="form-control form-select" id="inpPhone" aria-describedby="typeHelp" required>
-            <option value="admin">System Administrator</option>
-            <option value="med-fac">Medical Facility or Practitioner</option>
-        </select>
-        <div id="typeHelp" class="form-text">What kind of account do you have with us?</div>
-    </div>
-    <div class="mb-3">
-        <label for="inpPwd" class="form-label">Password</label>
-        <input type="password" class="form-control" id="inpPwd" required>
-    </div>
+            <div class="mb-3">
+                <label for="inpType" class="form-label">Type of login</label>
+                <select class="form-select" id="inpType" name="accountType" required>
+                    <option value="">Select type</option>
+                    <option value="admin">System Administrator</option>
+                    <option value="med-fac">Medical Facility or Practitioner</option>
+                </select>
+                <div id="typeHelp" class="form-text">What kind of account do you have with us?</div>
+            </div>
 
-    <input type="submit" class="btn btn-primary" value="Log In">
-</form>
+            <div class="mb-3 input-group">
+                <span class="input-group-text bg-primary text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="white">
+                        <path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 
+                                 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 
+                                 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm240-200q33 0 
+                                 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 
+                                 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 
+                                 0-85 35t-35 85v80Z"/>
+                    </svg>
+                </span>
+                <input type="password" class="form-control" id="inpPwd" name="password" placeholder="Password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Log In</button>
+        </form>
+
+        
+    </div>
+</body>
