@@ -1,9 +1,47 @@
-<%- contentFor('pageHead') %>
-<title> <%= res.__("apptitle") %> -- <%= res.__("survey-title") %></title>
-<%- contentFor('pageBody') %>
+<!DOCTYPE html>
+<html>
 
-<h1><%= res.__("survey-title") %></h1>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey Page</title>
+    <link rel="stylesheet" href="style.css">
+   
+</head>
 
-<p>
-    <%= res.__("survey-introduction") %>
-</p>
+<body>
+  <h2>Basic Information Survey</h2>
+  <form id="surveyForm">
+    <label>
+      Full Name:
+      <input type="text" name="fullName" />
+    </label><br />
+
+    <label>
+      Age:
+      <input type="text" name="age" />
+    </label><br />
+
+    <p>Sex:</p>
+    <label><input type="radio" name="sex" value="Male" required /> Male</label>
+    <label><input type="radio" name="sex" value="Female" required /> Female</label>
+    <label><input type="radio" name="sex" value="Other" required /> Other</label><br />
+
+    <p>Are you currently pregnant?</p>
+    <label><input type="radio" name="pregnant" value="Yes" required /> Yes</label>
+    <label><input type="radio" name="pregnant" value="No" required /> No</label><br />
+
+    <p>What services are you seeking?</p>
+    <label><input type="checkbox" name="visit" value="General treatment" /> General treatment</label>
+    <label><input type="checkbox" name="visit" value="Emergency" /> Emergency</label>
+    <label><input type="checkbox" name="visit" value="Mother and child" /> Mother and child</label>
+    <label><input type="checkbox" name="visit" value="Vaccination" /> Vaccination</label>
+    <label><input type="checkbox" name="visit" value="Checkup" /> Checkup</label>
+    <label><input type="checkbox" name="visit" value="Other" /> Other</label><br /><br />
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <script src="survey.js"></script>
+</body>
+</html>
