@@ -63,6 +63,13 @@ app.use((req, res, next) => {
     next();
 });
 
+// Endpoint to receive survey data
+app.post('/submit-survey', (req, res) => {
+    const surveyData = req.body;
+    console.log('Received Survey Data:', surveyData);
+    res.json({ success: true, message: "Survey received!" });
+});
+
 // Use body-parser middleware to parse URL-encoded and JSON data sent via POST requests.
 // The { extended: false } option tells body-parser to use the classic encoding.
 // !! It's important that these middlewares are defined BEFORE the routes.
@@ -102,6 +109,16 @@ app.get('/report', (req, res) => {
     res.render('report',
         {
             "active": "report",
+            "res": res
+        }
+    );
+});
+
+// Load survey page:
+app.get('/survey', (req, res) => {
+    res.render('survey',
+        {
+            "active": "survey",
             "res": res
         }
     );
