@@ -7,7 +7,7 @@
 	"nav-login": "Login",
 	"welcome": "Welcome!",
 	"home-introduction": "Healthcare helper is a solution for improving transparency between citizens, the government, and healthcare systems.",
-
 	"ureport-title": "User Report",
-	"ureport-introduction": "This page will show a report of nearby healthcare facilities..."
+	"ureport-introduction": "This page will show a report of nearby healthcare facilities...",
+	"nav-survey": "nav-survey"
 }
