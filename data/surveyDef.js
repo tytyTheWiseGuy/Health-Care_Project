@@ -1,8 +1,14 @@
-[
-    SurveyDef,
-    SurveyQuestion,
-    SurveyResponse
-] = require('survey.js');
+// [
+//     SurveyDef,
+//     SurveyQuestion,
+//     SurveyResponse
+// ] = require('./survey.js');
+
+Survey = require('./survey.js');
+const SurveyDef = Survey.SurveyDef;
+const SurveyQuestion = Survey.SurveyQuestion;
+
+// import { SurveyDef, SurveyQuestion, SurveyResponse } from './survey.js';
 
 const baseSurvey = new SurveyDef([  // NOTE: short name swahili strings here are from Google Translate
     new SurveyQuestion(
@@ -47,3 +53,4 @@ const baseSurvey = new SurveyDef([  // NOTE: short name swahili strings here are
     )
 ]);
 
+module.exports = { baseSurvey };

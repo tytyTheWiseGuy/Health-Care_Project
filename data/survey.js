@@ -52,8 +52,8 @@ class SurveyDef {
     }
 }
 
-let exports = [
+module.exports = {
     SurveyDef,
     SurveyQuestion,
     SurveyResponse
-];
+};

@@ -1,4 +1,4 @@
-class Survey {
+class SurveyModel {
     constructor(db) {
         this.db = db;
     }
@@ -138,4 +138,4 @@ class Survey {
     }
 }
 
-module.exports = Survey; 
+module.exports = SurveyModel;
