@@ -7,6 +7,11 @@ class SurveyResponse {
     constructor(surveyDef, responses) {
         this.surveyDef = surveyDef;
         this.responses = responses;
+
+        // Ensure we can match questions to response values, 1:1
+        if(responses.length != surveyDef.questions.length) {
+            throw new Error("Number of responses does not match number of questions.");
+        }
     }
 
     getResponseFor(questionNumber) {

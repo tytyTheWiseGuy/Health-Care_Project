@@ -1,7 +1,12 @@
 const assert = require('assert');
 
+const Survey = require('../data/survey');
+const SurveyDef = Survey.SurveyDef;
+const SurveyQuestion = Survey.SurveyQuestion;
+const SurveyResponse = Survey.SurveyResponse;
+
 const SurveyModel = require('../models/Survey');
-const baseSurvey = require('../data/surveyDef');
+const baseSurvey = require('../data/surveyDef').baseSurvey;
 const connectTestDatabase = require('../test-database');
 
 describe('SurveyModel (Database Tests)', function() {
@@ -22,10 +27,14 @@ describe('SurveyModel (Database Tests)', function() {
     );
 
     it('should create a new survey', function() {
-        // let survey = new SurveyResponse(
-        //     baseSurvey,
-        //     []
-        // );
+        let survey = new SurveyResponse(
+            baseSurvey,
+            [1,2,3,4,5,6,7,8]
+        );
+        
+        surveyModel.create(survey);
+
+
 
         // Verify record in the DB
         // const row = db.prepare('SELECT * FROM players WHERE player_id = ?').get(result.player_id);

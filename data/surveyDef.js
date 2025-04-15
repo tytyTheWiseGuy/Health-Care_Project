@@ -4,7 +4,7 @@
 //     SurveyResponse
 // ] = require('./survey.js');
 
-Survey = require('./survey.js');
+const Survey = require('./survey.js');
 const SurveyDef = Survey.SurveyDef;
 const SurveyQuestion = Survey.SurveyQuestion;
 
