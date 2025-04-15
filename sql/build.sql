@@ -5,7 +5,7 @@ create table Survey (
     uploadedBy          INT NOT NULL,
     moderatedBy         INT NOT NULL,
     uploadDate          DATE NOT NULL,
-    moderatedDate       TEXT NOT NULL,
+    moderatedDate       DATE NOT NULL,
     moderationStatus    TEXT NOT NULL,
     moderationComment   TEXT NOT NULL,
     moduleType          TEXT NOT NULL,
