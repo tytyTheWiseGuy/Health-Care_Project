@@ -1,0 +1,89 @@
+class PatientModule {
+    constructor(db) {
+        this.db = db;
+    }
+
+    // read... get all patient modules
+    getAll() {
+        try {
+            const query = 'SELECT * FROM PatientModule ORDER BY ID DESC';
+            const stmt = this.db.prepare(query);
+            return stmt.all();
+        } catch (error) {
+            console.error('Error retrieving patient modules:', error);
+            throw error;
+        }
+    }
+
+    // read... get patient module by id
+    getById(id) {
+        try {
+            const query = 'SELECT * FROM PatientModule WHERE ID = ?';
+            const stmt = this.db.prepare(query);
+            return stmt.get(id);
+        } catch (error) {
+            console.error('Error retrieving patient module:', error);
+            throw error;
+        }
+    }
+
+    // create... add a new patient module record
+    create(moduleType, question1Response, question2Response, question3Response) {
+        try {
+            const query = `INSERT INTO PatientModule (
+                moduleType, question1Response, question2Response, question3Response
+            ) VALUES (?, ?, ?, ?)`;
+            
+            const stmt = this.db.prepare(query);
+            const info = stmt.run(moduleType, question1Response, question2Response, question3Response);
+            
+            return {
+                id: info.lastInsertRowid,
+                moduleType,
+                question1Response,
+                question2Response,
+                question3Response
+            };
+        } catch (error) {
+            console.error('Error creating patient module record:', error);
+            throw error;
+        }
+    }
+
+    // update... update individual parts
+    update(id, fields) {
+        try {
+            const keys = Object.keys(fields);
+            if (keys.length === 0) {
+                return this.getById(id);
+            }
+
+            const setClause = keys.map(key => `${key} = ?`).join(', ');
+            const values = keys.map(key => fields[key]);
+
+            const query = `UPDATE PatientModule SET ${setClause} WHERE ID = ?`;
+            const stmt = this.db.prepare(query);
+            stmt.run(...values, id);
+
+            return this.getById(id);
+        } catch (error) {
+            console.error('Error updating patient module record:', error);
+            throw error;
+        }
+    }
+
+    // delete... remove patient module 
+    delete(id) {
+        try {
+            const query = 'DELETE FROM PatientModule WHERE ID = ?';
+            const stmt = this.db.prepare(query);
+            stmt.run(id);
+            return true;
+        } catch (error) {
+            console.error('Error deleting patient module record:', error);
+            throw error;
+        }
+    }
+}
+
+module.exports = PatientModule;
