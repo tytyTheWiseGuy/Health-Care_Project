@@ -31,19 +31,19 @@ describe('SurveyModel (Database Tests)', function() {
             baseSurvey,
             [1,2,3,4,5,6,7,8]
         );
+
+        survey.memo = "Hello World!";
         
-        surveyModel.create(survey);
-
-
+        const result = surveyModel.create(survey);
 
         // Verify record in the DB
-        // const row = db.prepare('SELECT * FROM players WHERE player_id = ?').get(result.player_id);
-        // assert.ok(row, 'Player row should exist in the database');
-        // assert.strictEqual(row.username, username);
-        // assert.strictEqual(row.email, email);
-        // assert.ok(row.created_at, 'CreatedAt timestamp should exist in the database');
+        const row = db.prepare('SELECT * FROM Survey WHERE ID = ?').get(result.id);
+        assert.ok(row, 'Survey row should exist in the database');
+        assert.strictEqual(row.memo, "Hello World!");
+        assert.strictEqual(row.q_service, 8);
+        assert.ok(row.uploadDate, 'uploadDate timestamp should exist in the database');
 
-        // Clean Up
+        // Clean UpPlayer
         // playerModel.delete(result);
     });
 });

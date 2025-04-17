@@ -27,25 +27,43 @@ class SurveyModel {
         }
     }
 
+    // Create from a Survey object
+    create(survey) {
+        const id = this.createMan(
+            survey.name, survey.memo, survey.uploadedBy, survey.moderatedBy, survey.uploadDate,
+            survey.moderatedDate, survey.moderationStatus, survey.moderationComment, survey.moduleType,
+            survey.surveyDef.questions, survey.responses,
+            survey.auditID, survey.patientID, survey.webID
+        ).id;
+        survey.id = id;
+        return survey;
+    }
+
     // create... add a new survey
-    create(name, memo, uploadedBy, moderatedBy, uploadDate, moderatedDate, 
+    createMan(name, memo, uploadedBy, moderatedBy, uploadDate, moderatedDate, 
            moderationStatus, moderationComment, moduleType, 
-           question1Response, question2Response, question3Response,
+           questions, responses,
            auditID, patientID, webID) {
+
+        // Generate SQL for question columns based on non-user provided, hard-coded SurveyDef information
+        let columnStr = '';
+        questions.forEach(q => {
+            columnStr += q.colName + ', ';
+        });
+        columnStr = columnStr.substring(0, columnStr.length - 2);  // Trim off last ', '
+
         try {
             const query = `INSERT INTO Survey (
                 Name, memo, uploadedBy, moderatedBy, uploadDate,
                 moderatedDate, moderationStatus, moderationComment,
-                moduleType, question1Response, question2Response,
-                question3Response, auditID, patientID, webID
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+                moduleType, auditID, patientID, webID, ` + columnStr + `
+            ) VALUES ( ?` + ', ?'.repeat(11 + responses.length) + `)`;
             
             const stmt = this.db.prepare(query);
             const info = stmt.run(
                 name, memo, uploadedBy, moderatedBy, uploadDate,
                 moderatedDate, moderationStatus, moderationComment,
-                moduleType, question1Response, question2Response,
-                question3Response, auditID, patientID, webID
+                moduleType, auditID, patientID, webID, ...responses  // Unpack responses
             );
 
             return {
@@ -59,9 +77,6 @@ class SurveyModel {
                 moderationStatus,
                 moderationComment,
                 moduleType,
-                question1Response,
-                question2Response,
-                question3Response,
                 auditID,
                 patientID,
                 webID
