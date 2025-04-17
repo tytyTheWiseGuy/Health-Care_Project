@@ -1,39 +1,81 @@
-
 <%- contentFor('pageHead') %>
+<title>Basic Information Survey</title>
+
 <%- contentFor('pageBody') %>
+<body class="d-flex justify-content-center align-items-center min-vh-100 bg-light">
+  <div class="container p-4 bg-white rounded shadow" style="max-width: 600px;">
+    <h2 class="text-center text-primary mb-4">Basic Information Survey</h2>
 
+    <form id="surveyForm" method="POST" action="/survey">
+      <div class="mb-3">
+        <label for="fullName" class="form-label">Full Name</label>
+        <input type="text" name="fullName" id="fullName" class="form-control" required />
+      </div>
 
-  <h2>Basic Information Survey</h2>
-  <form id="surveyForm">
-    <label>
-      Full Name:
-      <input type="text" name="fullName" />
-    </label><br />
+      <div class="mb-3">
+        <label for="age" class="form-label">Age</label>
+        <input type="number" name="age" id="age" class="form-control" required />
+      </div>
 
-    <label>
-      Age:
-      <input type="text" name="age" />
-    </label><br />
+      <div class="mb-3">
+        <label class="form-label">Sex</label><br />
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="sex" value="Male" required />
+          <label class="form-check-label">Male</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="sex" value="Female" required />
+          <label class="form-check-label">Female</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="sex" value="Other" required />
+          <label class="form-check-label">Other</label>
+        </div>
+      </div>
 
-    <p>Sex:</p>
-    <label><input type="radio" name="sex" value="Male" required /> Male</label>
-    <label><input type="radio" name="sex" value="Female" required /> Female</label>
-    <label><input type="radio" name="sex" value="Other" required /> Other</label><br />
+      <div class="mb-3">
+        <label class="form-label">Are you currently pregnant?</label><br />
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="pregnant" value="Yes" required />
+          <label class="form-check-label">Yes</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="pregnant" value="No" required />
+          <label class="form-check-label">No</label>
+        </div>
+      </div>
 
-    <p>Are you currently pregnant?</p>
-    <label><input type="radio" name="pregnant" value="Yes" required /> Yes</label>
-    <label><input type="radio" name="pregnant" value="No" required /> No</label><br />
+      <div class="mb-3">
+        <label class="form-label">What services are you seeking?</label><br />
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="visit" value="General treatment" />
+          <label class="form-check-label">General treatment</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="visit" value="Emergency" />
+          <label class="form-check-label">Emergency</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="visit" value="Mother and child" />
+          <label class="form-check-label">Mother and child</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="visit" value="Vaccination" />
+          <label class="form-check-label">Vaccination</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="visit" value="Checkup" />
+          <label class="form-check-label">Checkup</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="visit" value="Other" />
+          <label class="form-check-label">Other</label>
+        </div>
+      </div>
 
-    <p>What services are you seeking?</p>
-    <label><input type="checkbox" name="visit" value="General treatment" /> General treatment</label>
-    <label><input type="checkbox" name="visit" value="Emergency" /> Emergency</label>
-    <label><input type="checkbox" name="visit" value="Mother and child" /> Mother and child</label>
-    <label><input type="checkbox" name="visit" value="Vaccination" /> Vaccination</label>
-    <label><input type="checkbox" name="visit" value="Checkup" /> Checkup</label>
-    <label><input type="checkbox" name="visit" value="Other" /> Other</label><br /><br />
+      <button type="submit" class="btn btn-primary w-100">Submit</button>
+    </form>
+  </div>
 
-    <button type="submit">Submit</button>
-  </form>
-
-  <script src="survey.js"></script>
-
+  <script src="/survey.js"></script>
+</body>
