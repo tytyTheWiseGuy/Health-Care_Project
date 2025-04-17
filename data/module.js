@@ -1,24 +1,23 @@
 class Module{
-    constructor(ID, moduleType){
-        this.ID = ID;
+    constructor(moduleType){
         this.moduleType = moduleType;
     }
 }
 
 class AuditModule extends Module{
-    constructor(ID, moduleType){
-        super(ID, moduleType);
+    constructor(){
+        super('Audit-obtained Information');
     }
 }
 
 class PatientModule extends Module{
-    constructor(ID, moduleType){
-        super(ID, moduleType);
+    constructor(){
+        super('Patient Survey Information');
     }
 }
 
 class WebSurveyModule extends Module{
-    constructor(ID, moduleType){
-        super(ID, moduleType);
+    constructor(){
+        super('Web Survey Information');
     }
 }
