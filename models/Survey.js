@@ -112,6 +112,7 @@ class SurveyModel {
 
     // delete ... Remove a survey
     delete(id) {
+        if('id' in id) id = id.id;  // If an object with attr id, go with that
         try {
             const query = 'DELETE FROM Survey WHERE ID = ?';
             const stmt = this.db.prepare(query);

@@ -1,14 +1,7 @@
-// [
-//     SurveyDef,
-//     SurveyQuestion,
-//     SurveyResponse
-// ] = require('./survey.js');
+/* Hard-coded strings for the survey definitions
+ */
 
-const Survey = require('./survey.js');
-const SurveyDef = Survey.SurveyDef;
-const SurveyQuestion = Survey.SurveyQuestion;
-
-// import { SurveyDef, SurveyQuestion, SurveyResponse } from './survey.js';
+import { SurveyQuestion, SurveyDef } from './survey.js';
 
 const baseSurvey = new SurveyDef([  // NOTE: short name swahili strings here are from Google Translate
     new SurveyQuestion( 'q_lang',
@@ -53,4 +46,16 @@ const baseSurvey = new SurveyDef([  // NOTE: short name swahili strings here are
     )
 ]);
 
-module.exports = { baseSurvey };
+const patientSurvey = new SurveyDef([
+    new SurveyQuestion( 'q_lang',
+        {'en': 'language', 'sw': 'lugha'},
+        {'en': 'Please select your language of preference.\n1. Kiswahili\n2. English',
+         'sw': 'Chagua lugha utakayoitumia.\n1. Kiswahili\n2. English'}
+    )
+]);
+
+const webSurvey = new SurveyDef([]);
+
+const auditSurvey = new SurveyDef([]);
+
+export default { baseSurvey, patientSurvey, webSurvey, auditSurvey };

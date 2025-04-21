@@ -3,10 +3,10 @@ const assert = require('assert');
 const Survey = require('../data/survey');
 const SurveyDef = Survey.SurveyDef;
 const SurveyQuestion = Survey.SurveyQuestion;
-const SurveyResponse = Survey.SurveyResponse;
+const SurveyResponse = require('../data/surveyResponse');
 
 const SurveyModel = require('../models/Survey');
-const baseSurvey = require('../data/surveyDef').baseSurvey;
+const baseSurvey = require('../data/surveyStr').baseSurvey;
 const connectTestDatabase = require('../test-database');
 
 describe('SurveyModel (Database Tests)', function() {
@@ -28,7 +28,6 @@ describe('SurveyModel (Database Tests)', function() {
 
     it('should create a new survey', function() {
         let survey = new SurveyResponse(
-            baseSurvey,
             [1,2,3,4,5,6,7,8]
         );
 
@@ -43,7 +42,7 @@ describe('SurveyModel (Database Tests)', function() {
         assert.strictEqual(row.q_service, 8);
         assert.ok(row.uploadDate, 'uploadDate timestamp should exist in the database');
 
-        // Clean UpPlayer
-        // playerModel.delete(result);
+        // Clean up
+        surveyModel.delete(result);
     });
 });
