@@ -1,3 +1,24 @@
+const SurveyResponse = require("../data/surveyResponse");
+
+function surveyResponseByRow(row) {
+    return new SurveyResponse(
+        [  // TODO: Prevent so much repetition of these column names
+            row.q_lang,
+            row.q_confirmation,
+            row.q_codeknowledge,
+            row.q_faccode,
+            row.q_age,
+            row.q_sex,
+            row.q_pregnant,
+            row.q_service
+        ],
+        row.Name, row.memo, row.uploadedBy, row.moderatedBy,
+        row.uploadDate, row.moderatedDate, row.moderationStatus,
+        row.moderationComment, row.moduleType,
+        row.auditID, row.patientID, row.webID
+    );
+}
+
 class SurveyModel {
     constructor(db) {
         this.db = db;
@@ -5,14 +26,23 @@ class SurveyModel {
 
     // read... get all surveys
     getAll() {
+        let allArr = [];
         try {
             const query = 'SELECT * FROM Survey ORDER BY ID DESC';
             const stmt = this.db.prepare(query);
-            return stmt.all();
+            allArr = stmt.all();
         } catch (error) {
             console.error('Error retrieving surveys:', error);
             throw error;
         }
+
+        // Process into SurveyResponse objects
+        let allObj = [];
+        allArr.forEach(element => {
+            allObj.concat(
+                surveyResponseByRow(element)
+            );
+        });
     }
 
     // read... get survey by id
@@ -20,7 +50,7 @@ class SurveyModel {
         try {
             const query = 'SELECT * FROM Survey WHERE ID = ?';
             const stmt = this.db.prepare(query);
-            return stmt.get(id);
+            return surveyResponseByRow(stmt.get(id));
         } catch (error) {
             console.error('Error retrieving survey:', error);
             throw error;

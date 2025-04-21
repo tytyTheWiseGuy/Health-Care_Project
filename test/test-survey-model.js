@@ -45,4 +45,22 @@ describe('SurveyModel (Database Tests)', function() {
         // Clean up
         surveyModel.delete(result);
     });
+
+    it('should be able to query surveys', function() {
+        let survey = new SurveyResponse(
+            [1,2,3,4,5,6,7,8]
+        );
+        const result = surveyModel.create(survey);
+
+        // Select it
+        const selected = surveyModel.getById(result.id);
+
+        // Confirm
+        assert.equal(selected.uploadDate, survey.uploadDate);
+        assert.equal(selected.moderationStatus, survey.moderationStatus);
+        assert.equal(selected.surveyDef, survey.surveyDef);
+
+        // Clean up
+        surveyModel.delete(result);
+    });
 });
