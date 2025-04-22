@@ -137,6 +137,25 @@ app.get('/survey', (req, res) => {
     );
 });
 
+
+app.post('/login', (req, res) => {
+    const { accountType } = req.body;
+
+    if (accountType === 'admin') {
+        return res.redirect('/admin');
+    }
+    // ... other redirects
+});
+
+app.get('/admin', (req, res) => {
+    res.render('admin', {
+        active: 'admin',
+        res: res,
+        feedbacks: []
+    });
+});
+
+
 // Load compiled stylesheet:
 app.get('/css/compiled.css', (req, res) => {
 
