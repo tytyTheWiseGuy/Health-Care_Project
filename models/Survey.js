@@ -1,4 +1,4 @@
-class Survey {
+class SurveyModel {
     constructor(db) {
         this.db = db;
     }

@@ -1,4 +1,4 @@
-class AdminInfo {
+class AdminInfoModel {
     constructor(db) {
       this.db = db;
     }

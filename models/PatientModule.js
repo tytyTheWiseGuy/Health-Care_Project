@@ -1,4 +1,4 @@
-class PatientModule {
+class PatientModuleModel {
     constructor(db) {
         this.db = db;
     }
