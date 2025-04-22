@@ -99,5 +99,6 @@ class SurveyDef {
 module.exports = {
     SurveyDef,
     SurveyQuestion,
-    SurveyResponse
+    SurveyResponse,
+    ModuleType
 };

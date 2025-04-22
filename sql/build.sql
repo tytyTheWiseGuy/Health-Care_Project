@@ -32,7 +32,7 @@ create table Survey (
 );
 
 create table AuditModule (
-    ID                  INT PRIMARY KEY,
+    ID                  INTEGER PRIMARY KEY,
     moduleType          TEXT NOT NULL,
 
     question1Response   INT NOT NULL,
@@ -41,16 +41,17 @@ create table AuditModule (
 );
 
 create table PatientModule (
-    ID                  INT PRIMARY KEY,
+    ID                  INTEGER PRIMARY KEY,
     moduleType          TEXT NOT NULL,
 
-    question1Response   INT NOT NULL,
-    question2Response   INT NOT NULL,
-    question3Response   INT NOT NULL
+    q_patient_id   INT NOT NULL,
+    q_symptoms   TEXT,
+    q_duration   INT NOT NULL,
+    q_medication   TEXT
 );
 
 create table WebSurveyModule (
-    ID                  INT PRIMARY KEY,
+    ID                  INTEGER PRIMARY KEY,
     moduleType          TEXT NOT NULL,
 
     question1Response   INT NOT NULL,
@@ -59,7 +60,7 @@ create table WebSurveyModule (
 );
 
 create table UserAccount (
-    ID              INT PRIMARY KEY,
+    ID              INTEGER PRIMARY KEY,
     dateCreated     DATETIME NOT NULL,
     userName        TEXT NOT NULL,
     email           TEXT UNIQUE NOT NULL,
@@ -75,20 +76,20 @@ create table UserAccount (
 );
 
 create table adminInfo (
-    adminId              INT PRIMARY KEY,
+    adminId              INTEGER PRIMARY KEY,
     facilityAffiliation  INT NOT NULL,
     affiliation          TEXT NOT NULL,
     FOREIGN KEY (facilityAffiliation) REFERENCES HealthFacility(ID)
 );
 
 create table patientInfo (
-    patientId       INT PRIMARY KEY,
+    patientId       INTEGER PRIMARY KEY,
     medicalHistory  TEXT NOT NULL,
     insuranceInfo   TEXT NOT NULL
 );
 
 create table Report (
-    ID             INT PRIMARY KEY,
+    ID             INTEGER PRIMARY KEY,
     timeGenerated  DATETIME NOT NULL,
     reportType     TEXT NOT NULL,
     findings       TEXT NOT NULL,
@@ -100,25 +101,25 @@ create table Report (
 );
 
 create table ReportToHealthFacility (
-    reportId          INT PRIMARY KEY,
+    reportId          INTEGER PRIMARY KEY,
     healthFacilityId  INT NOT NULL,
     FOREIGN KEY (healthFacilityId) REFERENCES HealthFacility(ID)
 );
 
 create table HealthFacility (
-    ID        INT PRIMARY KEY,
+    ID        INTEGER PRIMARY KEY,
     name      TEXT NOT NULL,
     location  TEXT NOT NULL
 );
 
 create table HealthService (
-    ID          INT PRIMARY KEY,
+    ID          INTEGER PRIMARY KEY,
     name        TEXT NOT NULL,
     description TEXT NOT NULL
 );
 
 create table HealthFacilityToHealthService (
-    HealthFacilityID  INT PRIMARY KEY,
-    HealthServiceID   INT NOT NULL,
+    HealthFacilityID  INTEGER PRIMARY KEY,
+    HealthServiceID   INTEGER NOT NULL,
     FOREIGN KEY (HealthServiceID) REFERENCES HealthService(ID)
 );
