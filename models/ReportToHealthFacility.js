@@ -1,4 +1,4 @@
-class ReportToHealthFacility {
+class ReportToHealthFacilityModel {
     constructor(db) {
       this.db = db;
     }

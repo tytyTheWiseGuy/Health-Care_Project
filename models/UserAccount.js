@@ -1,4 +1,4 @@
-class UserAccount {
+class UserAccountModel {
     constructor(db) {
       this.db = db;
     }

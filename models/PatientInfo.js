@@ -1,4 +1,4 @@
-class PatientInfo {
+class PatientInfoModel {
     constructor(db) {
       this.db = db;
     }

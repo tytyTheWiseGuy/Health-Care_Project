@@ -1,4 +1,4 @@
-class WebSurveyModule {
+class WebSurveyModuleModel {
     constructor(db) {
       this.db = db;
     }
