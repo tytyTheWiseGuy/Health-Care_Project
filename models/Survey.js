@@ -1,59 +1,115 @@
-class Survey {
+const SurveyResponse = require("../data/surveyResponse");
+
+function surveyResponseByRow(row) {
+    return new SurveyResponse(
+        [  // TODO: Prevent so much repetition of these column names
+            row.q_lang,
+            row.q_confirmation,
+            row.q_codeknowledge,
+            row.q_faccode,
+            row.q_age,
+            row.q_sex,
+            row.q_pregnant,
+            row.q_service
+        ],
+        row.Name, row.memo, row.uploadedBy, row.moderatedBy,
+        row.uploadDate, row.moderatedDate, row.moderationStatus,
+        row.moderationComment, row.moduleType,
+        row.auditID, row.patientID, row.webID
+    );
+}
+
+class SurveyModel {
     constructor(db) {
         this.db = db;
     }
 
-    // READ - Get all surveys
+    // read... get all surveys
     getAll() {
+        let allArr = [];
         try {
             const query = 'SELECT * FROM Survey ORDER BY ID DESC';
             const stmt = this.db.prepare(query);
-            return stmt.all();
+            allArr = stmt.all();
         } catch (error) {
             console.error('Error retrieving surveys:', error);
             throw error;
         }
+
+        // Process into SurveyResponse objects
+        let allObj = [];
+        allArr.forEach(element => {
+            allObj.concat(
+                surveyResponseByRow(element)
+            );
+        });
     }
 
-    // READ - Get one survey by ID
+    // read... get survey by id
     getById(id) {
         try {
             const query = 'SELECT * FROM Survey WHERE ID = ?';
             const stmt = this.db.prepare(query);
-            return stmt.get(id);
+            return surveyResponseByRow(stmt.get(id));
         } catch (error) {
             console.error('Error retrieving survey:', error);
             throw error;
         }
     }
 
-    // CREATE - Add a new survey
-    create(data) {
+    // Create from a Survey object
+    create(survey) {
+        const id = this.createMan(
+            survey.name, survey.memo, survey.uploadedBy, survey.moderatedBy, survey.uploadDate,
+            survey.moderatedDate, survey.moderationStatus, survey.moderationComment, survey.moduleType,
+            survey.surveyDef.questions, survey.responses,
+            survey.auditID, survey.patientID, survey.webID
+        ).id;
+        survey.id = id;
+        return survey;
+    }
+
+    // create... add a new survey
+    createMan(name, memo, uploadedBy, moderatedBy, uploadDate, moderatedDate, 
+           moderationStatus, moderationComment, moduleType, 
+           questions, responses,
+           auditID, patientID, webID) {
+
+        // Generate SQL for question columns based on non-user provided, hard-coded SurveyDef information
+        let columnStr = '';
+        questions.forEach(q => {
+            columnStr += q.colName + ', ';
+        });
+        columnStr = columnStr.substring(0, columnStr.length - 2);  // Trim off last ', '
+
         try {
-            const requiredFields = [
-                'Name', 'memo', 'uploadedBy', 'moderatedBy', 'uploadDate',
-                'moderatedDate', 'moderationStatus', 'moderationComment',
-                'moduleType', 'question1Response', 'question2Response',
-                'question3Response', 'auditID', 'patientID', 'webID'
-            ];
-
-            for (const field of requiredFields) {
-                if (!(field in data)) {
-                    throw new Error(`Missing required field: ${field}`);
-                }
-            }
-
-            const columns = Object.keys(data).join(', ');
-            const placeholders = Object.keys(data).map(() => '?').join(', ');
-            const values = Object.values(data);
-
-            const query = `INSERT INTO Survey (${columns}) VALUES (${placeholders})`;
+            const query = `INSERT INTO Survey (
+                Name, memo, uploadedBy, moderatedBy, uploadDate,
+                moderatedDate, moderationStatus, moderationComment,
+                moduleType, auditID, patientID, webID, ` + columnStr + `
+            ) VALUES ( ?` + ', ?'.repeat(11 + responses.length) + `)`;
+            
             const stmt = this.db.prepare(query);
-            const info = stmt.run(...values);
+            const info = stmt.run(
+                name, memo, uploadedBy, moderatedBy, uploadDate,
+                moderatedDate, moderationStatus, moderationComment,
+                moduleType, auditID, patientID, webID, ...responses  // Unpack responses
+            );
 
             return {
                 id: info.lastInsertRowid,
-                ...data
+                Name: name,
+                memo,
+                uploadedBy,
+                moderatedBy,
+                uploadDate,
+                moderatedDate,
+                moderationStatus,
+                moderationComment,
+                moduleType,
+                auditID,
+                patientID,
+                webID
             };
         } catch (error) {
             console.error('Error creating survey:', error);
@@ -61,17 +117,21 @@ class Survey {
         }
     }
 
-    // UPDATE - Modify an existing survey
-    update(id, data) {
+     // update... update individual parts of a survey without reinputting everything
+     update(id, fields) {
         try {
-            const setClause = Object.keys(data)
-                .map(key => `${key} = ?`)
-                .join(', ');
-            const values = [...Object.values(data), id];
+            const keys = Object.keys(fields);
+            if (keys.length === 0) {
+                //return the current id
+                return this.getById(id);
+            }
+
+            const setClause = keys.map(key => `${key} = ?`).join(', ');
+            const values = keys.map(key => fields[key]);
 
             const query = `UPDATE Survey SET ${setClause} WHERE ID = ?`;
             const stmt = this.db.prepare(query);
-            stmt.run(...values);
+            stmt.run(...values, id);
 
             return this.getById(id);
         } catch (error) {
@@ -80,8 +140,9 @@ class Survey {
         }
     }
 
-    // DELETE - Remove a survey
+    // delete ... Remove a survey
     delete(id) {
+        if('id' in id) id = id.id;  // If an object with attr id, go with that
         try {
             const query = 'DELETE FROM Survey WHERE ID = ?';
             const stmt = this.db.prepare(query);
@@ -138,4 +199,4 @@ class Survey {
     }
 }
 
-module.exports = Survey; 
+module.exports = SurveyModel;
