@@ -12,7 +12,6 @@ var cookieParser = require('cookie-parser');
 // Import models
 const SurveyModel = require('./models/Survey');
 const { SurveyResponse } = require('./data/survey.js');
-const { ModuleType } = require('./moduleTypes');
 const { AuditModule, PatientModule, WebSurveyModule } = require('./module.js');
 
 // Local modules
@@ -148,7 +147,8 @@ app.get('/survey', (req, res) => {
     res.render('survey',
         {
             "active": "survey",
-            "res": res
+            "res": res,
+            "survey": PatientModule
         }
     );
 });
