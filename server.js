@@ -155,13 +155,30 @@ app.get('/survey', (req, res) => {
 
 
 app.post('/login', (req, res) => {
-    const { accountType } = req.body;
+    const { phone, accountType, password } = req.body;
 
     if (accountType === 'admin') {
         return res.redirect('/admin');
+    } else if (accountType === 'med-fac') {
+        return res.redirect('/medical'); 
+    } else {
+        return res.redirect('/login');
     }
-    // ... other redirects
 });
+
+app.get('/medical', (req, res) => {
+    const govFeedbacks = [
+        { source: "Health Admin", message: "Update vaccine protocol by June." },
+        { source: "System Notice", message: "Your data compliance audit is scheduled." }
+    ];
+
+    res.render('medical', {
+        active: 'medical',
+        res: res,
+        govFeedbacks: govFeedbacks
+    });
+});
+
 
 app.get('/admin', (req, res) => {
     res.render('admin', {

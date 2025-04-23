@@ -1,0 +1,58 @@
+<%- contentFor('pageHead') %>
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+
+
+<%- contentFor('pageBody') %>
+<body class="bg-light">
+    <div class="container py-5">
+        <h1 class="text-center mb-4">Welcome, Admin</h1>
+
+        <!-- CSV Upload -->
+        <div class="card mb-4 shadow">
+            <div class="card-header">Upload CSV Data</div>
+            <div class="card-body">
+                <form action="/upload-csv" method="POST" enctype="multipart/form-data">
+                    <input type="file" name="csvFile" class="form-control mb-2" required>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </form>
+            </div>
+        </div>
+
+       <!-- Map Section -->
+<div class="card mb-4 shadow">
+    <div class="card-header">Map</div>
+    <div class="card-body p-0"> <!-- Remove padding so map fills area -->
+        <div id="map" style="height: 400px; width: 100%;"></div>
+    </div>
+</div>
+
+
+       <!-- Government Feedback Section -->
+<div class="card shadow">
+    <div class="card-header">Government Feedback</div>
+    <div class="card-body">
+        <% if (govFeedbacks.length > 0) { %>
+            <ul class="list-group">
+                <% govFeedbacks.forEach(feedback => { %>
+                    <li class="list-group-item">
+                        <strong><%= feedback.source %></strong>: <%= feedback.message %>
+                    </li>
+                <% }) %>
+            </ul>
+        <% } else { %>
+            <p class="text-muted">No government feedback available yet.</p>
+        <% } %>
+    </div>
+</div>
+
+
+
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script>
+        const map = L.map('map').setView([38.8977, -77.0365], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18
+        }).addTo(map);
+    </script>
+</body>
