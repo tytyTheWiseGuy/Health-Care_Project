@@ -13,6 +13,11 @@
 
 <%- contentFor('pageBody') %>
 
+<h3>All Data</h3>
+<pre>
+  <%- JSON.stringify(surveys, null, 2) %>
+</pre>
+
 <h3>Wait Times Nearby</h3>
 <div class="container">
     <div class="row">
