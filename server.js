@@ -221,6 +221,13 @@ app.post('/upload-csv', function(req, res) {
             survey.patientID = textSurveyModel.create(patModule).id;
             surveyModel.create(survey);
         });
+
+        res.render('admin', {
+            active: 'admin',
+            res: res,
+            feedbacks: [],
+            successMessage: 'Data uploaded!'
+        });
     });
 });
 
