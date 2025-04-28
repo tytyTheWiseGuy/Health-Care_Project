@@ -7,16 +7,20 @@ const bodyParser = require('body-parser');
 const morgan = require('morgan');
 const sass = require('sass');
 const { I18n } = require('i18n');
-var cookieParser = require('cookie-parser');
+const cookieParser = require('cookie-parser');
+const csv = require('csv-parser');
+const fileUpload = require('express-fileupload');
 
 // Import models
 const SurveyModel = require('./models/Survey');
-const { SurveyResponse } = require('./data/survey.js');
-const { AuditModule, PatientModule, WebSurveyModule } = require('./module.js');
+const PatientModuleModel = require('./models/PatientModule');
+const { SurveyResponse, ModuleType } = require('./data/survey.js');
+const { AuditModule, PatientModule, WebSurveyModule } = require('./data/module.js');
 
 // Local modules
 const config = require('./config');
 const { connectToDatabase } = require('./database');
+const { baseSurvey } = require('./data/surveyStr.js');
 
 
 // Compile CSS
@@ -53,6 +57,13 @@ app.set('layout', 'layouts/basePage');
 
 // Init i18n middleware
 app.use(i18n.init);
+
+// File uploads
+app.use(fileUpload({
+    limits: { fileSize: 50 * 1024 * 1024 },
+    useTempFiles : true,
+    tempFileDir : '/tmp/'
+}));
 
 // Need cookie parser before using
 app.use(cookieParser());
@@ -188,6 +199,54 @@ app.get('/admin', (req, res) => {
     });
 });
 
+// Endpoint to which the csv file upload goes
+app.post('/upload-csv', function(req, res) {
+    console.log(req.files.csvFile); // the uploaded file object
+
+    const surveyModel = new SurveyModel(db);
+    const textSurveyModel = new PatientModuleModel(db);
+
+    let results = [];
+    fs.createReadStream(req.files.csvFile.tempFilePath).pipe(csv())
+    .on('data', (data) => results.push(data)) 
+    .on('end', () => {
+        results.forEach(element => {
+            let resp_arr = [];
+            let resp_arr_module = [];
+            console.log(element);
+
+            baseSurvey.enumerateQuestionNames('en').forEach(
+                q => {
+                    console.log(q);
+                    resp_arr.push(element[q]);
+                }
+            );
+
+            PatientModule.def.enumerateQuestionNames('en').forEach(
+                q => {
+                    console.log(q);
+                    resp_arr_module.push(element[q]);
+                }
+            );
+
+            console.log(resp_arr);
+            console.log(resp_arr_module);
+
+            const survey = new SurveyResponse(baseSurvey, resp_arr);
+            const patModule = new PatientModule(resp_arr_module);
+            survey.moduleType = ModuleType.PatientSurvey;
+            survey.patientID = textSurveyModel.create(patModule).id;
+            surveyModel.create(survey);
+        });
+
+        res.render('admin', {
+            active: 'admin',
+            res: res,
+            feedbacks: [],
+            successMessage: 'Data uploaded!'
+        });
+    });
+});
 
 // Load compiled stylesheet:
 app.get('/css/compiled.css', (req, res) => {
