@@ -21,7 +21,6 @@
     "better-sqlite3": "^11.9.1",
     "bootstrap": "^5.3.4",
     "cookie-parser": "^1.4.7",
-    "csv-parser": "^3.2.0",
     "dotenv": "^16.4.7",
     "ejs": "^3.1.10",
     "express": "^4.21.2",
@@ -33,7 +32,6 @@
   },
   "keywords": [],
   "devDependencies": {
-    "mocha": "^11.1.0",
     "nyc": "^17.1.0"
   }
 }

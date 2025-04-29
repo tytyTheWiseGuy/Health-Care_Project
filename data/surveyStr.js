@@ -46,4 +46,16 @@ const baseSurvey = new SurveyDef([  // NOTE: short name swahili strings here are
     )
 ]);
 
-module.exports = { baseSurvey };
+const patientSurvey = new SurveyDef([
+    new SurveyQuestion( 'q_lang',
+        {'en': 'language', 'sw': 'lugha'},
+        {'en': 'Please select your language of preference.\n1. Kiswahili\n2. English',
+         'sw': 'Chagua lugha utakayoitumia.\n1. Kiswahili\n2. English'}
+    )
+]);
+
+const webSurvey = new SurveyDef([]);
+
+const auditSurvey = new SurveyDef([]);
+
+export default { baseSurvey, patientSurvey, webSurvey, auditSurvey };
