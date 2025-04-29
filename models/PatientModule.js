@@ -1,4 +1,4 @@
-class PatientModule {
+class PatientModuleModel {
     constructor(db) {
         this.db = db;
     }
@@ -27,8 +27,26 @@ class PatientModule {
         }
     }
 
-    // create... add a new patient module record
-    create(moduleType, question1Response, question2Response, question3Response) {
+    // Create from a patient module object
+    create(survey) {
+        const id = this.createMan(survey.moduleType,
+            survey.surveyDef.questions, survey.responses
+        ).id;
+        survey.id = id;
+        return survey;
+    }
+
+    // create... add a new record
+    createMan(moduleType, 
+        questions, responses) {
+
+        // Generate SQL for question columns based on non-user provided, hard-coded SurveyDef information
+        let columnStr = '';
+        questions.forEach(q => {
+            columnStr += q.colName + ', ';
+        });
+        columnStr = columnStr.substring(0, columnStr.length - 2);  // Trim off last ', '
+
         try {
             const query = `INSERT INTO PatientModule (
                 moduleType, question1Response, question2Response, question3Response, question4Response, question5Response, question6Response, question7Response, question8Response, question9Response, question10Response, question11Response, question12Response, question13Response, question14Response, question15Response, question16Response, question17Response, question18Response, question19Response, question20Response, question21Response, question22Response
@@ -62,7 +80,7 @@ class PatientModule {
                 question22Response
             };
         } catch (error) {
-            console.error('Error creating patient module record:', error);
+            console.error('Error creating survey:', error);
             throw error;
         }
     }
@@ -103,4 +121,4 @@ class PatientModule {
     }
 }
 
-module.exports = PatientModule;
+module.exports = PatientModuleModel;

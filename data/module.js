@@ -1,18 +1,21 @@
-const { Survey, ModuleType, SurveyDef, SurveyQuestion } = require('./survey');
-//const SurveyDef = Survey.SurveyDef;
-//const SurveyQuestion = Survey.SurveyQuestion;
-//const { ModuleType } = require('./');
+const Survey = require('./survey.js');
+const SurveyDef = Survey.SurveyDef;
+const SurveyQuestion = Survey.SurveyQuestion;
+const { ModuleType } = require('./moduleTypes');
 
 class Module{
-    constructor(moduleType){
+    constructor(surveyDef, moduleType, resp){
         this.surveyDef = surveyDef;
         this.moduleType = moduleType;
+
+        this.questions = this.surveyDef.questions;
+        this.responses = resp
     }
 }
 
 class AuditModule extends Module{
-    constructor(){
-        super(AuditModule.def, Audit);
+    constructor(resp){
+        super(AuditModule.def, ModuleType.Audit, resp);
     }
     static def = new SurveyDef([
         new SurveyQuestion('q_facility_name', { en: 'facility name' }, { en: 'Enter facility name.' }),
@@ -23,8 +26,8 @@ class AuditModule extends Module{
 }
 
 class PatientModule extends Module{
-    constructor(){
-        super(PatientModule.def, PatientSurvey);
+    constructor(resp){
+        super(PatientModule.def, ModuleType.PatientSurvey, resp);
     }
     static def = new SurveyDef([
         new SurveyQuestion('q_consent', { en: 'consent' }, { en: 'Were you asked for permission or consent before a physical examination?' }),
@@ -53,8 +56,8 @@ class PatientModule extends Module{
 }
 
 class WebSurveyModule extends Module{
-    constructor(){
-        super(WebSurveyModule.def, WebSurvey);
+    constructor(resp){
+        super(WebSurveyModule.def, ModuleType.WebSurvey, resp);
     }
     static def = new SurveyDef([
         new SurveyQuestion('q_fullname', { en: 'full name' }, { en: 'What is your full name?' }),
@@ -70,3 +73,5 @@ module.exports = {
     PatientModule,
     WebSurveyModule
 }
+
+module.exports = {AuditModule, PatientModule, WebSurveyModule};

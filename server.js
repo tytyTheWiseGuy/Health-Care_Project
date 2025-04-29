@@ -149,10 +149,67 @@ app.get('/survey', (req, res) => {
     res.render('survey',
         {
             "active": "survey",
-            "res": res
+            "res": res,
+            "survey": PatientModule
         }
     );
 });
+
+
+//hardcoded for testing
+const users = [
+    { phone: '2408108119', password: 'adminpass', accountType: 'admin' },
+    { phone: '2408108119', password: 'medicalpass', accountType: 'med-fac' }
+];
+
+app.post('/login', (req, res) => {
+    const { phone, accountType, password } = req.body;
+
+    
+    const user = users.find(u => u.phone === phone && u.accountType === accountType);
+
+    if (!user) {
+        return res.send('Invalid phone number or account type.');
+    }
+
+    
+    if (user.password !== password) {
+        return res.send('Incorrect password.');
+    }
+
+    
+    if (user.accountType === 'admin') {
+        return res.redirect('/admin');
+    } else if (user.accountType === 'med-fac') {
+        return res.redirect('/medical');
+    } else {
+        return res.redirect('/login');
+    }
+});
+
+
+app.get('/medical', (req, res) => {
+    const govFeedbacks = [
+        { source: "Health Admin", message: "Update vaccine protocol by June." },
+        { source: "System Notice", message: "Your data compliance audit is scheduled." }
+    ];
+
+    res.render('medical', {
+        active: 'medical',
+        res: res,
+        govFeedbacks: govFeedbacks
+    });
+});
+
+
+app.get('/admin', (req, res) => {
+    res.render('admin', {
+        active: 'admin',
+        res: res,
+        feedbacks: []
+    });
+});
+
 
 // Load compiled stylesheet:
 app.get('/css/compiled.css', (req, res) => {

@@ -82,7 +82,7 @@ class SurveyDef {
     enumerateQuestionNames(lang) {
         let questionNames = [];
         this.questions.forEach(q => {
-            questionNames.concat(q.nameIn(lang));
+            questionNames.push(q.nameIn(lang));
         });
         return questionNames;
     }
@@ -90,7 +90,7 @@ class SurveyDef {
     enumerateQuestions(lang) {
         let questionNames = [];
         this.questions.forEach(q => {
-            questionNames.concat(q.questionIn(lang));
+            questionNames.push(q.questionIn(lang));
         });
         return questionNames;
     }
@@ -99,5 +99,6 @@ class SurveyDef {
 module.exports = {
     SurveyDef,
     SurveyQuestion,
-    SurveyResponse
+    SurveyResponse,
+    ModuleType
 };

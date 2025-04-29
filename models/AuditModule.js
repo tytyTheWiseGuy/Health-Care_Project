@@ -1,4 +1,4 @@
-class AuditModule {
+class AuditModuleModel {
     constructor(db) {
         this.db = db;
     }
