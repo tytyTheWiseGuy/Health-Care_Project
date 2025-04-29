@@ -104,7 +104,7 @@ const patientSurvey = new SurveyDef([
     ),
     new SurveyQuestion( 'q_medicine',
         {'en': 'medicine', 'sw': 'dawa'},
-        {'en': 'What was the reason you did not get some or all of the tests?\n1. Yes\n2. Some\n3. No\n4. I did not need medicine',
+        {'en': 'Were all the medicines you needed available?\n1. Yes\n2. Some\n3. No\n4. I did not need medicine',
          'sw': 'Je, ulipata dawa zote ulizohitaji?\n1. Ndiyo\n2. Baadhi\n3. Hapana\n4. Sikuhitaji dawa'}
     ),
     new SurveyQuestion( 'q_medicinereasons',
