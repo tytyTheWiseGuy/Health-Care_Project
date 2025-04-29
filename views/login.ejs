@@ -6,7 +6,12 @@
     <div class="container p-4 bg-white rounded shadow" style="max-width: 500px;">
         <h1 class="text-center text-primary mb-4">User Login</h1>
        
-
+        <% if (typeof errorMessage !== 'undefined') { %>
+            <div class="alert alert-danger">
+                <%= errorMessage %>
+            </div>
+        <% } %>
+        
         <form method="POST" action="/login">
             <div class="mb-3">
                 <label for="inpPhone" class="form-label">Phone number with country code</label>
