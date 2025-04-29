@@ -1,5 +1,5 @@
 
-const { baseSurvey } = require("./surveyStr").default;
+const { baseSurvey } = require("./surveyStr");
 
 
 /**

@@ -10,10 +10,11 @@ const { I18n } = require('i18n');
 var cookieParser = require('cookie-parser');
 
 // Import models
+const Survey = require('./data/survey')
 const SurveyModel = require('./models/Survey');
-const { SurveyResponse } = require('./data/survey.js');
-const { ModuleType } = require('./moduleTypes');
-const { AuditModule, PatientModule, WebSurveyModule } = require('./module.js');
+const { SurveyResponse, ModuleType } = require('./data/survey.js');
+//const { ModuleType } = require('./moduleTypes');
+const { AuditModule, PatientModule, WebSurveyModule } = require('./data/module.js');
 
 // Local modules
 const config = require('./config');

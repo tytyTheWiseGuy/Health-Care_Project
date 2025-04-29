@@ -5,8 +5,7 @@
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "test": "nyc mocha"
   },
   "repository": {
     "type": "git",
@@ -22,6 +21,7 @@
     "better-sqlite3": "^11.9.1",
     "bootstrap": "^5.3.4",
     "cookie-parser": "^1.4.7",
+    "csv-writer": "^1.6.0",
     "dotenv": "^16.4.7",
     "ejs": "^3.1.10",
     "express": "^4.21.2",
@@ -33,10 +33,9 @@
     "sass": "^1.86.1"
   },
   "keywords": [],
-  "scripts": {
-    "test": "nyc mocha" 
-  },
   "devDependencies": {
+    "@faker-js/faker": "^9.7.0",
+    "jest": "^29.7.0",
     "nyc": "^17.1.0"
   }
 }

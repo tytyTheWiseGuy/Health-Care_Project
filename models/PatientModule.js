@@ -31,18 +31,35 @@ class PatientModule {
     create(moduleType, question1Response, question2Response, question3Response) {
         try {
             const query = `INSERT INTO PatientModule (
-                moduleType, question1Response, question2Response, question3Response
-            ) VALUES (?, ?, ?, ?)`;
+                moduleType, question1Response, question2Response, question3Response, question4Response, question5Response, question6Response, question7Response, question8Response, question9Response, question10Response, question11Response, question12Response, question13Response, question14Response, question15Response, question16Response, question17Response, question18Response, question19Response, question20Response, question21Response, question22Response
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
             
             const stmt = this.db.prepare(query);
-            const info = stmt.run(moduleType, question1Response, question2Response, question3Response);
-            
+            const info = stmt.run(moduleType, question1Response, question2Response, question3Response, question4Response, question5Response, question6Response, question7Response, question8Response, question9Response, question10Response, question11Response, question12Response, question13Response, question14Response, question15Response, question16Response, question17Response, question18Response, question19Response, question20Response, question21Response, question22Response);
             return {
                 id: info.lastInsertRowid,
-                moduleType,
                 question1Response,
-                question2Response,
-                question3Response
+                question2Response, 
+                question3Response, 
+                question4Response, 
+                question5Response, 
+                question6Response, 
+                question7Response, 
+                question8Response, 
+                question9Response, 
+                question10Response, 
+                question11Response, 
+                question12Response, 
+                question13Response, 
+                question14Response, 
+                question15Response, 
+                question16Response, 
+                question17Response, 
+                question18Response, 
+                question19Response, 
+                question20Response, 
+                question21Response, 
+                question22Response
             };
         } catch (error) {
             console.error('Error creating patient module record:', error);

@@ -1,7 +1,7 @@
-const Survey = require('./survey.js');
-const SurveyDef = Survey.SurveyDef;
-const SurveyQuestion = Survey.SurveyQuestion;
-const { ModuleType } = require('./moduleTypes');
+const { Survey, ModuleType, SurveyDef, SurveyQuestion } = require('./survey');
+//const SurveyDef = Survey.SurveyDef;
+//const SurveyQuestion = Survey.SurveyQuestion;
+//const { ModuleType } = require('./');
 
 class Module{
     constructor(moduleType){
@@ -44,5 +44,11 @@ class WebSurveyModule extends Module{
         new SurveyQuestion('q_sex', { en: 'sex' }, { en: 'What is your sex?' }),
         new SurveyQuestion('q_pregnant', { en: 'pregnant' }, { en: 'Are you currently pregnant?' }),
         new SurveyQuestion('q_services', { en: 'services' }, { en: 'What services are you seeking today?' })
-    ], ModuleType.WebSurvey);
+    ]);
+}
+
+module.exports = {
+    AuditModule,
+    PatientModule,
+    WebSurveyModule
 }

@@ -1,5 +1,5 @@
 <h2>Basic Information Survey</h2>
-<form id="surveyForm" method="POST" action="/submitSurvey">
+<form id="survey" method="POST" action="/submit-survey">
 
   <% survey.questions.forEach((q, index) => { %>
     <label><%= q.questionText[lang] %></label><br />
