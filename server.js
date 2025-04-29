@@ -12,8 +12,8 @@ var cookieParser = require('cookie-parser');
 // Import models
 const Survey = require('./data/survey')
 const SurveyModel = require('./models/Survey');
-const { SurveyResponse, ModuleType } = require('./data/survey.js');
-//const { ModuleType } = require('./moduleTypes');
+const SurveyResponse = require('./data/survey.js');
+const ModuleType = require('./moduleTypes');
 const { AuditModule, PatientModule, WebSurveyModule } = require('./data/module.js');
 
 // Local modules
