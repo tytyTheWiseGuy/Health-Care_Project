@@ -10,10 +10,9 @@ const { I18n } = require('i18n');
 var cookieParser = require('cookie-parser');
 
 // Import models
-const Survey = require('./data/survey')
+const {Survey, ModuleType} = require('./data/survey')
 const SurveyModel = require('./models/Survey');
-const { SurveyResponse, ModuleType } = require('./data/survey.js');
-const { ModuleType } = require('./moduleTypes');
+const SurveyResponse = require('./data/survey.js');
 const { AuditModule, PatientModule, WebSurveyModule } = require('./data/module.js');
 
 // Local modules

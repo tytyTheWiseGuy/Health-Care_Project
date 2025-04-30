@@ -58,4 +58,4 @@ const webSurvey = new SurveyDef([]);
 
 const auditSurvey = new SurveyDef([]);
 
-export default { baseSurvey, patientSurvey, webSurvey, auditSurvey };
+module.exports = { baseSurvey, patientSurvey, webSurvey, auditSurvey };
