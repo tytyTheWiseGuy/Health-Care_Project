@@ -70,25 +70,6 @@ app.use((req, res, next) => {
     next();
 });
 
-app.post('/submit-survey', (req, res) => {
-    const { responses } = req.body;
-
-    try {
-        const surveyResponse = new SurveyResponse(
-            WebSurveyModule.def,
-            responses,
-            '', '', null, null,
-            Date.now(), null,
-            0, null,
-            ModuleType.WebSurvey
-        );
-
-        console.log('Web survey submitted:', surveyResponse);
-        res.send('Web survey submitted successfully');
-    } catch (err) {
-        res.status(400).send('Error: ' + err.message);
-    }
-});
 
 // Use body-parser middleware to parse URL-encoded and JSON data sent via POST requests.
 // The { extended: false } option tells body-parser to use the classic encoding.
@@ -154,6 +135,25 @@ app.get('/survey', (req, res) => {
     );
 });
 
+app.post('/submit-survey', (req, res) => {
+    const { responses } = req.body;
+
+    try {
+        const surveyResponse = new SurveyResponse(
+            WebSurveyModule.def,
+            responses,
+            '', '', null, null,
+            Date.now(), null,
+            0, null,
+            ModuleType.WebSurvey
+        );
+
+        console.log('Web survey submitted:', surveyResponse);
+        res.send('Web survey submitted successfully');
+    } catch (err) {
+        res.status(400).send('Error: ' + err.message);
+    }
+});
 
 //hardcoded for testing
 const users = [
