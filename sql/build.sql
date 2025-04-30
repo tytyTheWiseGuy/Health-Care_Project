@@ -28,7 +28,9 @@ create table Survey (
     FOREIGN KEY (moderatedBy) REFERENCES UserAccount(ID),
     FOREIGN KEY (auditID) REFERENCES AuditModule(ID),
     FOREIGN KEY (patientID) REFERENCES PatientModule(ID),
-    FOREIGN KEY (webID) REFERENCES WebSurveyModule(ID)
+    FOREIGN KEY (webID) REFERENCES WebSurveyModule(ID),
+
+    FOREIGN KEY (q_faccode) REFERENCES HealthFacility(ID)
 );
 
 create table AuditModule (

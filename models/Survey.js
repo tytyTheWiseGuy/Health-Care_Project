@@ -176,6 +176,17 @@ class SurveyModel {
         }
     }
 
+    findByFacility(facId) {
+        try {
+            const query = 'SELECT * FROM Survey WHERE q_faccode = ?';
+            const stmt = this.db.prepare(query);
+            return stmt.all(userId);
+        } catch (error) {
+            console.error('Error finding surveys by facility:', error);
+            throw error;
+        }
+    }
+
     findByModerator(userId) {
         try {
             const query = 'SELECT * FROM Survey WHERE moderatedBy = ?';
