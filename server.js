@@ -164,19 +164,24 @@ const users = [
 app.post('/login', (req, res) => {
     const { phone, accountType, password } = req.body;
 
-    
     const user = users.find(u => u.phone === phone && u.accountType === accountType);
 
     if (!user) {
-        return res.send('Invalid phone number or account type.');
+        return res.render('login', { 
+            active: 'login',
+            res,
+            errorMessage: 'Invalid phone number or account type.' 
+        });
     }
 
-    
     if (user.password !== password) {
-        return res.send('Incorrect password.');
+        return res.render('login', { 
+            active: 'login',
+            res,
+            errorMessage: 'Incorrect password.' 
+        });
     }
 
-    
     if (user.accountType === 'admin') {
         return res.redirect('/admin');
     } else if (user.accountType === 'med-fac') {
