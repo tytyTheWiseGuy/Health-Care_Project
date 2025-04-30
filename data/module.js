@@ -1,7 +1,4 @@
-const Survey = require('./survey.js');
-const SurveyDef = Survey.SurveyDef;
-const SurveyQuestion = Survey.SurveyQuestion;
-const { ModuleType } = require('./moduleTypes');
+const { Survey, ModuleType, SurveyDef, SurveyQuestion } = require('./survey.js');
 
 class Module{
     constructor(surveyDef, moduleType, resp){
