@@ -10,7 +10,10 @@ const { I18n } = require('i18n');
 var cookieParser = require('cookie-parser');
 
 // Import models
+const {Survey, ModuleType} = require('./data/survey')
 const SurveyModel = require('./models/Survey');
+const SurveyResponse = require('./data/survey.js');
+const { AuditModule, PatientModule, WebSurveyModule } = require('./data/module.js');
 
 // Local modules
 const config = require('./config');
@@ -67,11 +70,24 @@ app.use((req, res, next) => {
     next();
 });
 
-// Endpoint to receive survey data
 app.post('/submit-survey', (req, res) => {
-    const surveyData = req.body;
-    console.log('Received Survey Data:', surveyData);
-    res.json({ success: true, message: "Survey received!" });
+    const { responses } = req.body;
+
+    try {
+        const surveyResponse = new SurveyResponse(
+            WebSurveyModule.def,
+            responses,
+            '', '', null, null,
+            Date.now(), null,
+            0, null,
+            ModuleType.WebSurvey
+        );
+
+        console.log('Web survey submitted:', surveyResponse);
+        res.send('Web survey submitted successfully');
+    } catch (err) {
+        res.status(400).send('Error: ' + err.message);
+    }
 });
 
 // Use body-parser middleware to parse URL-encoded and JSON data sent via POST requests.
@@ -132,23 +148,44 @@ app.get('/survey', (req, res) => {
     res.render('survey',
         {
             "active": "survey",
-            "res": res
+            "res": res,
+            "survey": PatientModule
         }
     );
 });
 
 
+//hardcoded for testing
+const users = [
+    { phone: '2408108119', password: 'adminpass', accountType: 'admin' },
+    { phone: '2408108119', password: 'medicalpass', accountType: 'med-fac' }
+];
+
 app.post('/login', (req, res) => {
     const { phone, accountType, password } = req.body;
 
-    if (accountType === 'admin') {
+    
+    const user = users.find(u => u.phone === phone && u.accountType === accountType);
+
+    if (!user) {
+        return res.send('Invalid phone number or account type.');
+    }
+
+    
+    if (user.password !== password) {
+        return res.send('Incorrect password.');
+    }
+
+    
+    if (user.accountType === 'admin') {
         return res.redirect('/admin');
-    } else if (accountType === 'med-fac') {
-        return res.redirect('/medical'); 
+    } else if (user.accountType === 'med-fac') {
+        return res.redirect('/medical');
     } else {
         return res.redirect('/login');
     }
 });
+
 
 app.get('/medical', (req, res) => {
     const govFeedbacks = [

@@ -31,11 +31,11 @@ INSERT INTO ReportToHealthFacility (reportId, healthFacilityId) VALUES
 INSERT INTO AuditModule (ID, moduleType, question1Response, question2Response, question3Response) VALUES
 (1, 'Compliance Check', 0, 1, 1);
 
-INSERT INTO PatientModule (ID, moduleType, question1Response, question2Response, question3Response) VALUES
-(1, 'Patient Survey', 1, 0, 0);
+-- INSERT INTO PatientModule (ID, moduleType, question1Response, question2Response, question3Response) VALUES
+-- (1, 'Patient Survey', 1, 0, 0);
 
 INSERT INTO WebSurveyModule (ID, moduleType, question1Response, question2Response, question3Response) VALUES
 (1, 'Online Feedback', 1, 1, 1);
 
-INSERT INTO Survey (ID, Name, memo, uploadedBy, moderatedBy, uploadDate, moderatedDate, moderationStatus, moderationComment, moduleType, question1Response, question2Response, question3Response, auditID, patientID, webID) VALUES
-(1, 'Guy', 'General Feedback Survey', 1, 2, '2025-03-06', '2025-03-07', 'Approved', 'Looks good', 'Web', 1, 0, 0, 1, 1, 1);
+-- INSERT INTO Survey (ID, Name, memo, uploadedBy, moderatedBy, uploadDate, moderatedDate, moderationStatus, moderationComment, moduleType, q_lang, q_faccode, q_age, auditID, patientID, webID) VALUES
+-- (1, 'Guy', 'General Feedback Survey', 1, 2, '2025-03-06', '2025-03-07', 'Approved', 'Looks good', 'Web', 1, 0, 0, 1, 1, 1);

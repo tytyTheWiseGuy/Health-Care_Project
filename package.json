@@ -5,8 +5,7 @@
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "test": "nyc mocha"
   },
   "repository": {
     "type": "git",
@@ -20,17 +19,21 @@
   "homepage": "https://github.com/cs-205-s25/project-1-d#readme",
   "dependencies": {
     "better-sqlite3": "^11.9.1",
-    "bootstrap": "^5.3.4",
+    "bootstrap": "^5.3.5",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.7",
     "ejs": "^3.1.10",
     "express": "^4.21.2",
     "express-ejs-layouts": "^2.5.1",
+    "express-fileupload": "^1.5.1",
     "i18n": "^0.15.1",
     "morgan": "^1.10.0",
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",
     "sass": "^1.86.1"
   },
-  "keywords": []
+  "keywords": [],
+  "devDependencies": {
+    "nyc": "^17.1.0"
+  }
 }
