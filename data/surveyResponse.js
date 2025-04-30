@@ -1,26 +1,6 @@
 
 const { baseSurvey } = require("./surveyStr");
 
-
-/**
- * Moderation status
- */
-const ModStatus = Object.freeze({
-    UnApproved: 0,  // Pre-approval
-    Approved: 1,    // Approved by an admin
-    Denied: 2,      // Denied by an admin
-    Appealed: 3     // Denial appealed by another admin
-});
-
-/**
- * Set of questions on top of the base survey info
- */
-const ModuleType = Object.freeze({
-    Audit: 0,
-    PatientSurvey: 1,
-    WebSurvey: 2
-});
-
 class SurveyResponse {
     constructor(responses,
         name='', memo='', uploadedBy=null, moderatedBy=null, uploadDate=Date.now(), moderatedDate=null, 
