@@ -58,7 +58,7 @@ class SurveyResponse {
 }
 
 class SurveyQuestion {
-    constructor(colName, shortName, questionText) {
+    constructor(colName, shortName, questionText, options) {
         this.shortName = shortName;
         this.questionText = questionText;
         this.colName = colName;

@@ -18,7 +18,9 @@ const UserAccountModel = require('./models/UserAccountModel.js');
 // Import models
 const { Survey, ModuleType } = require('./data/survey');
 const SurveyModel = require('./models/Survey');
-const SurveyResponse = require('./data/survey.js');
+const { SurveyDef, SurveyResponse } = require('./data/survey.js');
+const patientSurvey = require('./data/surveyStr.js');
+console.log(patientSurvey);
 const { AuditModule, PatientModule, WebSurveyModule } = require('./data/module.js');
 const config = require('./config');
 const { connectToDatabase } = require('./database');
@@ -198,14 +200,21 @@ app.get('/report', (req, res) => {
   });
 });
 
-// Load survey page:
 app.get('/survey', (req, res) => {
-  res.render('survey', {
-    active: 'survey',
-    res,
-    survey: PatientModule
-  });
+    const language = 'en';  // This can be dynamically set
+    const questions = patientSurvey.enumerateQuestions(language);  // Get questions in selected language
+    const questionNames = patientSurvey.enumerateQuestionNames(language);  // Get question names in selected language
+    res.render('survey', { questions, questionNames, language });
 });
+
+
+// Handling survey submission
+app.post('/submit-survey', (req, res) => {
+    const responses = req.body;
+    console.log('Survey responses:', responses);
+    res.send('Thank you for your submission!');
+});
+  
 
 // Load compiled stylesheet:
 app.get('/css/compiled.css', (req, res) => {
