@@ -5,29 +5,32 @@
 <body class="d-flex justify-content-center align-items-center min-vh-100 bg-light">
     <div class="container p-4 bg-white rounded shadow" style="max-width: 500px;">
         <h1 class="text-center text-primary mb-4">User Login</h1>
-       
+
         <% if (typeof errorMessage !== 'undefined') { %>
             <div class="alert alert-danger">
                 <%= errorMessage %>
             </div>
         <% } %>
-        
+
         <form method="POST" action="/login">
+            <!-- Phone -->
             <div class="mb-3">
-                <label for="inpPhone" class="form-label">Phone number with country code</label>
+                <label for="inpPhone" class="form-label">Phone Number</label>
                 <input type="text" class="form-control" id="inpPhone" name="phone" placeholder="+1 603-123-4567" required>
             </div>
 
+            <!-- Account Type -->
             <div class="mb-3">
-                <label for="inpType" class="form-label">Type of login</label>
+                <label for="inpType" class="form-label">Type of Login</label>
                 <select class="form-select" id="inpType" name="accountType" required>
                     <option value="">Select type</option>
                     <option value="admin">System Administrator</option>
                     <option value="med-fac">Medical Facility or Practitioner</option>
                 </select>
-                <div id="typeHelp" class="form-text">What kind of account do you have with us?</div>
+                <div class="form-text">What kind of account do you have with us?</div>
             </div>
 
+            <!-- Password -->
             <div class="mb-3 input-group">
                 <span class="input-group-text bg-primary text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="white">
@@ -42,9 +45,8 @@
                 <input type="password" class="form-control" id="inpPwd" name="password" placeholder="Password" required>
             </div>
 
+            <!-- Submit -->
             <button type="submit" class="btn btn-primary w-100">Log In</button>
         </form>
-
-        
     </div>
 </body>
