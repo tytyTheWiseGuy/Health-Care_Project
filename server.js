@@ -83,18 +83,6 @@ app.use((req, res, next) => {
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 
-// Use Morgan for logging
-var accessLogStream = fs.createWriteStream(path.join(__dirname, config.LOG_FILE), { flags: 'a' })
-app.use(morgan('combined', { stream: accessLogStream }))
-
-// Initialize DB Models
-const db = connectToDatabase();
-
-const surveyModel = new SurveyModel(db);
-// Body parser for form data
-app.use(bodyParser.urlencoded({ extended: false }));
-app.use(bodyParser.json());
-
 // Setup request logging
 const accessLogStream = fs.createWriteStream(path.join(__dirname, config.LOG_FILE), { flags: 'a' });
 app.use(morgan('combined', { stream: accessLogStream }));
@@ -166,25 +154,6 @@ app.get('/', (req, res) => {
 app.get('/login', (req, res) => {
   res.render('login', { active: 'login', res });
 });
-
-// Handle login POST request
-app.post('/login', (req, res, next) => {
-    passport.authenticate('local', (err, user, info) => {
-      if (err) return next(err);
-      if (!user) {
-        return res.render('login', { 
-          active: 'login', 
-          res, 
-          errorMessage: info.message 
-        });
-      }
-  
-      req.logIn(user, (err) => {
-        if (err) return next(err);
-  
-        // ✅ Use correct field: user.userType
-        if (user.userType === 'admin') return res.redirect('/admin');
-        if (user.userType === 'med-fac') return res.redirect('/medical');
         
 // Load reports page:
 app.get('/report', (req, res) => {
@@ -237,32 +206,29 @@ const users = [
     { phone: '2408108119', password: 'medicalpass', accountType: 'med-fac' }
 ];
 
-app.post('/login', (req, res) => {
-    const { phone, accountType, password } = req.body;
-
-    
-    const user = users.find(u => u.phone === phone && u.accountType === accountType);
-
+// Handle login POST request
+app.post('/login', (req, res, next) => {
+  passport.authenticate('local', (err, user, info) => {
+    if (err) return next(err);
     if (!user) {
-        return res.send('Invalid phone number or account type.');
-    }
-
-    
-    if (user.password !== password) {
-        return res.send('Incorrect password.');
-    }
-
-    
-    if (user.accountType === 'admin') {
-        return res.redirect('/admin');
-    } else if (user.accountType === 'med-fac') {
-        return res.redirect('/medical');
-    } else {
-        return res.redirect('/login');
+      return res.render('login', { 
+        active: 'login', 
+        res, 
+        errorMessage: info.message 
       });
-    })(req, res, next);
-  });
-  
+    }
+
+    req.logIn(user, (err) => {
+      if (err) return next(err);
+
+      // ✅ Use correct field: user.userType
+      if (user.userType === 'admin') return res.redirect('/admin');
+      if (user.userType === 'med-fac') return res.redirect('/medical');
+      
+      return res.redirect('/login');
+    });
+  })(req, res, next);
+});
 
 // Logout route
 app.get('/logout', (req, res, next) => {
