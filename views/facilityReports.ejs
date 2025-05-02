@@ -1,0 +1,10 @@
+<h1><%= facility.name %> - Reports</h1>
+<% if (feedbacks.length > 0) { %>
+    <ul>
+        <% feedbacks.forEach(fb => { %>
+            <li><%= fb.message %></li>
+        <% }) %>
+    </ul>
+<% } else { %>
+    <p>No reports yet.</p>
+<% } %>

@@ -164,7 +164,16 @@ app.post('/login', (req, res, next) => {
     })(req, res, next);
   });
   
-
+  app.get('/facilities/:id', (req, res) => {
+    const id = req.params.id;
+    const facility = healthFacilityModel.getById(id);
+    const feedbacks = reportModel.getByFacilityId(id);  
+  
+    if (!facility) return res.status(404).send('Facility not found');
+  
+    res.render('facilityReports', { facility, feedbacks });
+  });
+  
 // Logout route
 app.get('/logout', (req, res, next) => {
     req.logout(err => {
@@ -181,6 +190,8 @@ app.get('/admin', ensureAuthenticated, (req, res) => {
   res.render('admin', { active: 'admin', res, feedbacks: [] });
 });
 
+  
+
 // Load medical page:
 app.get('/medical', ensureAuthenticated, (req, res) => {
   const govFeedbacks = [
@@ -190,6 +201,8 @@ app.get('/medical', ensureAuthenticated, (req, res) => {
   res.render('medical', { active: 'medical', res, govFeedbacks });
 });
 
+
+  
 // Load report page:
 app.get('/report', (req, res) => {
   const allSurveys = surveyModel.findAll();
@@ -222,8 +235,48 @@ app.get('/css/compiled.css', (req, res) => {
   res.set('Content-Type', 'text/css');
   res.send(compressedCss.css);
 });
-  
 
+app.get('/create-medical-user', async (req, res) => {
+    try {
+      const hashedPassword = await bcrypt.hash('medicalpass', 10);
+      const now = new Date().toISOString();
+  
+      const stmt = db.prepare(`
+        INSERT INTO UserAccount (
+          dateCreated,
+          userName,
+          email,
+          region,
+          phoneNumber,
+          auth,
+          dateOfBirth,
+          userType,
+          adminId,
+          patientId
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+  
+      stmt.run(
+        now,
+        'Dr. Jane Doe',
+        'med2018414046@example.com', // ✅ Changed to a unique email
+        'New Jersey',
+        '2018414046',
+        hashedPassword,
+        '1985-09-12',
+        'med-fac',
+        null,
+        null
+      );
+  
+      res.send('✅ Medical user created successfully!');
+    } catch (err) {
+      console.error('❌ Error creating medical user:', err);
+      res.status(500).send('❌ Failed to create medical user.');
+    }
+  });
+  
+  
 
 // Start the server
 app.listen(PORT, () => {
