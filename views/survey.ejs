@@ -1,10 +1,31 @@
-<h2>Basic Information Survey</h2>
-<form id="survey" method="POST" action="/submit-survey">
-
-  <% survey.questions.forEach((q, index) => { %>
-    <label><%= q.questionText[lang] %></label><br />
-    <input type="text" name="q_<%= q.colName %>" required /><br /><br />
-  <% }); %>
-
-  <button type="submit">Submit</button>
-</form>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Satisfaction Survey</title>
+</head>
+<body>
+    <h1>Patient Satisfaction Survey</h1>
+    <form action="/submit-survey" method="POST">
+        <% questions.forEach((question, index) => { %>
+            <div class="question">
+                <h3><%= question %></h3> <!-- Displaying the question text -->
+                <div class="options">
+                    <% 
+                        // Parse the options from the questionText (split by '\n')
+                        const options = patientSurvey.questions[index].questionText[language].split('\n'); 
+                    %>
+                    <% options.forEach((option, optionIndex) => { %>
+                        <label>
+                            <input type="radio" name="<%= questionNames[index] %>" value="<%= optionIndex + 1 %>">
+                            <%= option.trim() %>  <!-- Displaying the option text -->
+                        </label><br>
+                    <% }); %>
+                </div>
+            </div>
+        <% }); %>
+        <button type="submit">Submit</button>
+    </form>
+</body>
+</html>

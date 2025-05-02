@@ -1,69 +1,68 @@
 // Imports
 const fs = require('fs');
 const express = require('express');
+const bcrypt = require('bcrypt');
 const expressLayouts = require('express-ejs-layouts');
 const path = require('path');
 const bodyParser = require('body-parser');
 const morgan = require('morgan');
 const sass = require('sass');
 const { I18n } = require('i18n');
-var cookieParser = require('cookie-parser');
+const cookieParser = require('cookie-parser');
+const session = require('express-session');
+const passport = require('passport');
+const LocalStrategy = require('passport-local').Strategy;
+const UserAccountModel = require('./models/UserAccountModel.js');
+
 
 // Import models
-const {Survey, ModuleType} = require('./data/survey')
+const { Survey, ModuleType } = require('./data/survey');
 const SurveyModel = require('./models/Survey');
-const SurveyResponse = require('./data/survey.js');
+const { SurveyDef, SurveyResponse } = require('./data/survey.js');
+const patientSurvey = require('./data/surveyStr.js');
+console.log(patientSurvey);
 const { AuditModule, PatientModule, WebSurveyModule } = require('./data/module.js');
-
-// Local modules
 const config = require('./config');
 const { connectToDatabase } = require('./database');
 
+// Create Express app and setup DB
+const app = express();
+const PORT = process.env.PORT || 3001;
+const db = connectToDatabase();
+const surveyModel = new SurveyModel(db);
+const stmt = db.prepare("PRAGMA table_info(UserAccount)");
+console.log("📋 UserAccount Table Structure:", stmt.all());
 
-// Compile CSS
-let compressedCss = sass.compile("scss/custom.scss", {style: "compressed"});
 
 // Set up localization
 const i18n = new I18n({
-    locales: ['en', 'sp'],
-    directory: path.join(__dirname, 'locales')
+  locales: ['en', 'sp'],
+  directory: path.join(__dirname, 'locales')
 });
 
+// Compile custom.scss into CSS
+let compressedCss = sass.compile("scss/custom.scss", { style: "compressed" });
 
 /********************************
- * Express Setup
- */
-
-// Create an instance of an Express application. This app object will be used to define routes and middleware.
-const app = express();
-const PORT = config.WEBAPP_PORT;
-
-// Set EJS as the view engine
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
-
-// Use public folder for static content
+ * Express Middleware Setup
+ ********************************/
 app.use(express.static('public'));
-
-// Use Bootstrap
 app.use('/bootstrap', express.static(__dirname + '/node_modules/bootstrap/dist/'));
-
-// Enable use of layouts in ejs
+app.use(cookieParser());
 app.use(expressLayouts);
 app.set('layout', 'layouts/basePage');
-
-// Init i18n middleware
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 app.use(i18n.init);
 
-// File uploads
-app.use(fileUpload({
-    limits: { fileSize: 50 * 1024 * 1024 },
-    useTempFiles : true,
-    tempFileDir : '/tmp/'
+// Setup session and Passport
+app.use(session({
+  secret: 'super-secret-key',
+  resave: false,
+  saveUninitialized: false
 }));
-
-// Need cookie parser before using
-app.use(cookieParser());
+app.use(passport.initialize());
+app.use(passport.session());
 
 // Middleware to handle changing i18n language
 app.use((req, res, next) => {
@@ -92,31 +91,101 @@ app.use(morgan('combined', { stream: accessLogStream }))
 const db = connectToDatabase();
 
 const surveyModel = new SurveyModel(db);
+// Body parser for form data
+app.use(bodyParser.urlencoded({ extended: false }));
+app.use(bodyParser.json());
+
+// Setup request logging
+const accessLogStream = fs.createWriteStream(path.join(__dirname, config.LOG_FILE), { flags: 'a' });
+app.use(morgan('combined', { stream: accessLogStream }));
+
+/********************************
+ * Passport Local Strategy Setup
+ ********************************/
+passport.use(new LocalStrategy({
+    usernameField: 'phone',
+    passwordField: 'password',
+    passReqToCallback: true
+  }, async (req, phone, password, done) => {
+    try {
+      const user = userAccountModel.findByPhone(phone);
+      if (!user) {
+        return done(null, false, { message: 'User not found' });
+      }
+  
+      const match = await bcrypt.compare(password, user.auth);
+      if (!match) {
+        return done(null, false, { message: 'Incorrect password' });
+      }
+  
+      // ✅ Step 1: Add this check below password
+      if (user.userType !== req.body.accountType) {
+        return done(null, false, { message: 'Account type mismatch' });
+      }
+  
+      return done(null, user);
+    } catch (err) {
+      return done(err);
+    }
+  }));
+  
+  
+  
+
+  passport.serializeUser((user, done) => {
+    done(null, user.phoneNumber); 
+  });
+  
+  
+  passport.deserializeUser((phoneNumber, done) => {
+    const user = userAccountModel.findByPhone(phoneNumber);
+    if (!user) return done(new Error('User not found'));
+    done(null, user);
+  });
+  
+  
+  
+// Middleware to protect routes
+function ensureAuthenticated(req, res, next) {
+  if (req.isAuthenticated()) return next();
+  res.redirect('/login');
+}
+
+const userAccountModel = new UserAccountModel(db);
 
 /********************************
  * Page Routes
- */
+ ********************************/
 
 // Load index page:
 app.get('/', (req, res) => {
-    res.render('index',
-        {
-            "active": "home",
-            "res": res
-        }
-    );
+  res.render('index', { active: 'home', res });
 });
 
 // Load login page:
 app.get('/login', (req, res) => {
-    res.render('login',
-        {
-            "active": "login",
-            "res": res
-        }
-    );
+  res.render('login', { active: 'login', res });
 });
 
+// Handle login POST request
+app.post('/login', (req, res, next) => {
+    passport.authenticate('local', (err, user, info) => {
+      if (err) return next(err);
+      if (!user) {
+        return res.render('login', { 
+          active: 'login', 
+          res, 
+          errorMessage: info.message 
+        });
+      }
+  
+      req.logIn(user, (err) => {
+        if (err) return next(err);
+  
+        // ✅ Use correct field: user.userType
+        if (user.userType === 'admin') return res.redirect('/admin');
+        if (user.userType === 'med-fac') return res.redirect('/medical');
+        
 // Load reports page:
 app.get('/report', (req, res) => {
 
@@ -190,32 +259,61 @@ app.post('/login', (req, res) => {
         return res.redirect('/medical');
     } else {
         return res.redirect('/login');
-    }
-});
+      });
+    })(req, res, next);
+  });
+  
 
-
-app.get('/medical', (req, res) => {
-    const govFeedbacks = [
-        { source: "Health Admin", message: "Update vaccine protocol by June." },
-        { source: "System Notice", message: "Your data compliance audit is scheduled." }
-    ];
-
-    res.render('medical', {
-        active: 'medical',
-        res: res,
-        govFeedbacks: govFeedbacks
+// Logout route
+app.get('/logout', (req, res, next) => {
+    req.logout(err => {
+      if (err) return next(err);
+      req.session.destroy(() => {
+        res.clearCookie('connect.sid'); // Optional: clear cookie
+        res.redirect('/login');
+      });
     });
+  });
+
+// Load admin page:
+app.get('/admin', ensureAuthenticated, (req, res) => {
+  res.render('admin', { active: 'admin', res, feedbacks: [] });
+});
+
+// Load medical page:
+app.get('/medical', ensureAuthenticated, (req, res) => {
+  const govFeedbacks = [
+    { source: "Health Admin", message: "Update vaccine protocol by June." },
+    { source: "System Notice", message: "Your data compliance audit is scheduled." }
+  ];
+  res.render('medical', { active: 'medical', res, govFeedbacks });
+});
+
+// Load report page:
+app.get('/report', (req, res) => {
+  const allSurveys = surveyModel.findAll();
+  res.render('report', {
+    active: 'report',
+    res,
+    surveys: allSurveys
+  });
+});
+
+app.get('/survey', (req, res) => {
+    const language = 'en';  // This can be dynamically set
+    const questions = patientSurvey.enumerateQuestions(language);  // Get questions in selected language
+    const questionNames = patientSurvey.enumerateQuestionNames(language);  // Get question names in selected language
+    res.render('survey', { questions, questionNames, language });
 });
 
 
-app.get('/admin', (req, res) => {
-    res.render('admin', {
-        active: 'admin',
-        res: res,
-        feedbacks: []
-    });
+// Handling survey submission
+app.post('/submit-survey', (req, res) => {
+    const responses = req.body;
+    console.log('Survey responses:', responses);
+    res.send('Thank you for your submission!');
 });
-
+  
 // Endpoint to which the csv file upload goes
 app.post('/upload-csv', function(req, res) {
     console.log(req.files.csvFile); // the uploaded file object
@@ -267,18 +365,14 @@ app.post('/upload-csv', function(req, res) {
 
 // Load compiled stylesheet:
 app.get('/css/compiled.css', (req, res) => {
-
-    if(config.DEBUG) {  // Only for debug, recompile stylesheet onload
-        compressedCss = sass.compile("scss/custom.scss", {style: "compressed"});
-    }
-
-    res.set('Content-Type', 'text/css');
-    res.send(compressedCss.css);
+  if (config.DEBUG) compressedCss = sass.compile("scss/custom.scss", { style: "compressed" });
+  res.set('Content-Type', 'text/css');
+  res.send(compressedCss.css);
 });
+  
 
 
-// Start the server and make it listen on the specified port.
-// Once the server starts, it logs a message to the console indicating where it is running.
+// Start the server
 app.listen(PORT, () => {
-    console.log(`Server is running at http://localhost:${PORT}`);
+  console.log(`Server is running at http://localhost:${PORT}`);
 });
