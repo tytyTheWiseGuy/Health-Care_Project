@@ -12,18 +12,21 @@ const cookieParser = require('cookie-parser');
 const session = require('express-session');
 const passport = require('passport');
 const LocalStrategy = require('passport-local').Strategy;
+const {baseSurvey, patientSurvey} = require('./data/surveyStr.js');
+const csv = require('csv-parser')
 const UserAccountModel = require('./models/UserAccountModel.js');
-
 
 // Import models
 const { Survey, ModuleType } = require('./data/survey');
 const SurveyModel = require('./models/Survey');
 const { SurveyDef, SurveyResponse } = require('./data/survey.js');
-const patientSurvey = require('./data/surveyStr.js');
 console.log(patientSurvey);
 const { AuditModule, PatientModule, WebSurveyModule } = require('./data/module.js');
 const config = require('./config');
 const { connectToDatabase } = require('./database');
+
+const fileUpload = require('express-fileupload');
+const PatientModuleModel = require('./models/PatientModule.js');
 
 // Create Express app and setup DB
 const app = express();
@@ -54,6 +57,13 @@ app.set('layout', 'layouts/basePage');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(i18n.init);
+
+app.use(fileUpload(
+  {
+    'tempFileDir': '/tmp/',
+    'useTempFiles': true
+  }
+));
 
 // Setup session and Passport
 app.use(session({

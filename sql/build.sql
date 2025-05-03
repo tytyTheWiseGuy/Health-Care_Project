@@ -46,10 +46,28 @@ create table PatientModule (
     ID                  INTEGER PRIMARY KEY,
     moduleType          TEXT NOT NULL,
 
-    q_patient_id   INT NOT NULL,
-    q_symptoms   TEXT,
-    q_duration   INT NOT NULL,
-    q_medication   TEXT
+    q_consent   INTEGER,
+    q_need   INTEGER,
+    q_whynot   INTEGER,
+    q_time   INTEGER,
+    q_vitals   INTEGER,
+    q_vitalstime   INTEGER,
+    q_postvitals   INTEGER,
+    q_comfort   INTEGER,
+    q_condition   INTEGER,
+    q_tests   INTEGER,
+    q_testreason   INTEGER,
+    q_medicine   INTEGER,
+    q_medicinereasons   INTEGER,
+    q_inform   INTEGER,
+    q_privacy   INTEGER,
+    q_cleanliness   INTEGER,
+    q_respect   INTEGER,
+    q_concern   INTEGER,
+    q_payment   INTEGER,
+    q_overall   INTEGER,
+    q_best   INTEGER,
+    q_worst   INTEGER
 );
 
 create table WebSurveyModule (
