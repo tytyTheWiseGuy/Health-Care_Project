@@ -12,18 +12,21 @@ const cookieParser = require('cookie-parser');
 const session = require('express-session');
 const passport = require('passport');
 const LocalStrategy = require('passport-local').Strategy;
+const {baseSurvey, patientSurvey} = require('./data/surveyStr.js');
+const csv = require('csv-parser')
 const UserAccountModel = require('./models/UserAccountModel.js');
-
 
 // Import models
 const { Survey, ModuleType } = require('./data/survey');
 const SurveyModel = require('./models/Survey');
 const { SurveyDef, SurveyResponse } = require('./data/survey.js');
-const patientSurvey = require('./data/surveyStr.js');
 console.log(patientSurvey);
 const { AuditModule, PatientModule, WebSurveyModule } = require('./data/module.js');
 const config = require('./config');
 const { connectToDatabase } = require('./database');
+
+const fileUpload = require('express-fileupload');
+const PatientModuleModel = require('./models/PatientModule.js');
 
 // Create Express app and setup DB
 const app = express();
@@ -55,6 +58,13 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(i18n.init);
 
+app.use(fileUpload(
+  {
+    'tempFileDir': '/tmp/',
+    'useTempFiles': true
+  }
+));
+
 // Setup session and Passport
 app.use(session({
   secret: 'super-secret-key',
@@ -65,6 +75,22 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // Body parser for form data
+// Middleware to handle changing i18n language
+app.use((req, res, next) => {
+    if(req.cookies && req.cookies['lang']) {  // Get locale from cookie if set explicitly
+        i18n.setLocale(req, req.cookies['lang']);
+    }
+    if(req.query['lang']) {  // Allow setting locale explicitly, stored in a cookie
+        i18n.setLocale(req, req.query['lang']);
+        res.cookie('lang', req.query['lang'], { maxAge: 900000, httpOnly: true });
+    }
+    next();
+});
+
+
+// Use body-parser middleware to parse URL-encoded and JSON data sent via POST requests.
+// The { extended: false } option tells body-parser to use the classic encoding.
+// !! It's important that these middlewares are defined BEFORE the routes.
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 
@@ -176,8 +202,109 @@ app.get('/logout', (req, res, next) => {
     });
   });
 
+// Load medical page:
+app.get('/medical', ensureAuthenticated, (req, res) => {
+  const govFeedbacks = [
+    { source: "Health Admin", message: "Update vaccine protocol by June." },
+    { source: "System Notice", message: "Your data compliance audit is scheduled." }
+  ];
+  res.render('medical', { active: 'medical', res, govFeedbacks });
+});
+
+// Load reports page:
+app.get('/report', (req, res) => {
+
+  const allSurveys = surveyModel.findAll();
+
+  res.render('report',
+      {
+          "active": "report",
+          "res": res,
+          "surveys": allSurveys
+      }
+  );
+});
+
+
+app.get('/survey', (req, res) => {
+    const language = 'en';  // This can be dynamically set
+    const questions = patientSurvey.enumerateQuestions(language);  // Get questions in selected language
+    const questionNames = patientSurvey.enumerateQuestionNames(language);  // Get question names in selected language
+    res.render('survey', { questions, questionNames, language });
+        
+    // res.render('survey',
+    //     {
+    //         "active": "survey",
+    //         "res": res,
+    //         "survey": PatientModule
+    //     }
+    // );
+});
+
+app.post('/submit-survey', (req, res) => {
+    const { responses } = req.body;
+
+    try {
+        const surveyResponse = new SurveyResponse(
+            WebSurveyModule.def,
+            responses,
+            '', '', null, null,
+            Date.now(), null,
+            0, null,
+            ModuleType.WebSurvey
+        );
+
+        console.log('Web survey submitted:', surveyResponse);
+        res.send('Web survey submitted successfully');
+    } catch (err) {
+        res.status(400).send('Error: ' + err.message);
+    }
+});
+
+//hardcoded for testing
+const users = [
+    { phone: '2408108119', password: 'adminpass', accountType: 'admin' },
+    { phone: '2408108119', password: 'medicalpass', accountType: 'med-fac' }
+];
+
+// Handle login POST request
+app.post('/login', (req, res, next) => {
+  passport.authenticate('local', (err, user, info) => {
+    if (err) return next(err);
+    if (!user) {
+      return res.render('login', { 
+        active: 'login', 
+        res, 
+        errorMessage: info.message 
+      });
+    }
+
+    req.logIn(user, (err) => {
+      if (err) return next(err);
+
+      // ✅ Use correct field: user.userType
+      if (user.userType === 'admin') return res.redirect('/admin');
+      if (user.userType === 'med-fac') return res.redirect('/medical');
+      
+      return res.redirect('/login');
+    });
+  })(req, res, next);
+});
+
+// Logout route
+app.get('/logout', (req, res, next) => {
+    req.logout(err => {
+      if (err) return next(err);
+      req.session.destroy(() => {
+        res.clearCookie('connect.sid'); // Optional: clear cookie
+        res.redirect('/login');
+      });
+    });
+  });
+
 // Load admin page:
-app.get('/admin', ensureAuthenticated, (req, res) => {
+app.get('/admin', (req, res) => {
+//app.get('/admin', ensureAuthenticated, (req, res) => {
   res.render('admin', { active: 'admin', res, feedbacks: [] });
 });
 
@@ -215,6 +342,54 @@ app.post('/submit-survey', (req, res) => {
     res.send('Thank you for your submission!');
 });
   
+// Endpoint to which the csv file upload goes
+app.post('/upload-csv', function(req, res) {
+    console.log(req.files.csvFile); // the uploaded file object
+
+    const surveyModel = new SurveyModel(db);
+    const textSurveyModel = new PatientModuleModel(db);
+
+    let results = [];
+    fs.createReadStream(req.files.csvFile.tempFilePath).pipe(csv())
+    .on('data', (data) => results.push(data)) 
+    .on('end', () => {
+        results.forEach(element => {
+            let resp_arr = [];
+            let resp_arr_module = [];
+            console.log(element);
+
+            baseSurvey.enumerateQuestionNames('en').forEach(
+                q => {
+                    console.log(q);
+                    resp_arr.push(element[q]);
+                }
+            );
+
+            PatientModule.def.enumerateQuestionNames('en').forEach(
+                q => {
+                    console.log(q);
+                    resp_arr_module.push(element[q]);
+                }
+            );
+
+            console.log(resp_arr);
+            console.log(resp_arr_module);
+
+            const survey = new SurveyResponse(baseSurvey, resp_arr);
+            const patModule = new PatientModule(resp_arr_module);
+            survey.moduleType = ModuleType.PatientSurvey;
+            survey.patientID = textSurveyModel.create(patModule).id;
+            surveyModel.create(survey);
+        });
+
+        res.render('admin', {
+            active: 'admin',
+            res: res,
+            feedbacks: [],
+            successMessage: 'Data uploaded!'
+        });
+    });
+});
 
 // Load compiled stylesheet:
 app.get('/css/compiled.css', (req, res) => {

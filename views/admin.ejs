@@ -1,6 +1,7 @@
 <%- contentFor('pageHead') %>
 <title>Admin Dashboard</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/chartist.js/latest/chartist.min.css">
 
 
 <%- contentFor('pageBody') %>
@@ -8,8 +9,20 @@
     <div class="container py-5">
         <a href="/logout" class="btn btn-outline-danger">Logout</a>
         <h1 class="text-center mb-4">Welcome, Admin</h1>
-        
-        
+
+        <!-- Reports (Those Relevant to Admins) -->
+        <div class="card shadow mb-4">
+            <div class="card-header">At a Glance</div>
+            <div class="card-body row">
+                <div class="col-md-6">
+                    <h4>Average Holistic Score</h4>
+                    <div class="ct-chart"></div>
+                </div>
+                <div class="col-md-6">
+                    <h4>Metric 2</h4>
+                </div>
+            </div>
+        </div>
 
         <!-- CSV Upload -->
         <div class="card mb-4 shadow">
@@ -54,5 +67,23 @@
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18
         }).addTo(map);
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/chartist.js/latest/chartist.min.js"></script>
+    <script>  // Generate reports
+        new Chartist.Pie(
+        '.ct-chart',
+        {
+            series: [20, 10, 30, 40],
+            labels: ['20-minutes', '40-60 minutes', '1-3 hours', '> 3 hours']
+        },
+        {
+            donut: true,
+            donutWidth: 60,
+            startAngle: 270,
+            total: 200,
+            showLabel: true
+        }
+        );
     </script>
 </body>
