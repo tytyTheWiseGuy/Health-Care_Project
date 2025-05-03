@@ -55,31 +55,10 @@ class PatientModuleModel {
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
             
             const stmt = this.db.prepare(query);
-            const info = stmt.run(moduleType, question1Response, question2Response, question3Response, question4Response, question5Response, question6Response, question7Response, question8Response, question9Response, question10Response, question11Response, question12Response, question13Response, question14Response, question15Response, question16Response, question17Response, question18Response, question19Response, question20Response, question21Response, question22Response);
+            const info = stmt.run(moduleType, ...responses);
             return {
                 id: info.lastInsertRowid,
-                question1Response,
-                question2Response, 
-                question3Response, 
-                question4Response, 
-                question5Response, 
-                question6Response, 
-                question7Response, 
-                question8Response, 
-                question9Response, 
-                question10Response, 
-                question11Response, 
-                question12Response, 
-                question13Response, 
-                question14Response, 
-                question15Response, 
-                question16Response, 
-                question17Response, 
-                question18Response, 
-                question19Response, 
-                question20Response, 
-                question21Response, 
-                question22Response
+                ...responses
             };
         } catch (error) {
             console.error('Error creating survey:', error);

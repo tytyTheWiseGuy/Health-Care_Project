@@ -21,7 +21,29 @@ function generateAnswer(moduleType = 'patientSurvey') {
 }
   
 function generateCSV(entries = 100, moduleType = 'patientSurvey') {
-    const header = ['ID', 'moduleType', ...maxOptions.map((_, i) => `question${i + 1}Response`)];
+    const header = ['ID', 'moduleType',
+        "q_consent",
+        "q_need",
+        "q_whynot",
+        "q_time",
+        "q_vitals",
+        "q_vitalstime",
+        "q_postvitals",
+        "q_comfort",
+        "q_condition",
+        "q_tests",
+        "q_testreason",
+        "q_medicine",
+        "q_medicinereasons",
+        "q_inform",
+        "q_privacy",
+        "q_cleanliness",
+        "q_respect",
+        "q_concern",
+        "q_payment",
+        "q_overall",
+        "q_best",
+        "q_worst"];
     const rows = [header];
   
     for (let i = 0; i < entries; i++) {
