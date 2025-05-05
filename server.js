@@ -13,14 +13,13 @@ const session = require('express-session');
 const passport = require('passport');
 const LocalStrategy = require('passport-local').Strategy;
 const {baseSurvey, patientSurvey} = require('./data/surveyStr.js');
-const csv = require('csv-parser')
+const csv = require('csv-parser');
 const UserAccountModel = require('./models/UserAccountModel.js');
 
 // Import models
 const { Survey, ModuleType } = require('./data/survey');
 const SurveyModel = require('./models/Survey');
 const { SurveyDef, SurveyResponse } = require('./data/survey.js');
-console.log(patientSurvey);
 const { AuditModule, PatientModule, WebSurveyModule } = require('./data/module.js');
 const config = require('./config');
 const { connectToDatabase } = require('./database');
@@ -84,9 +83,23 @@ app.use((req, res, next) => {
         i18n.setLocale(req, req.query['lang']);
         res.cookie('lang', req.query['lang'], { maxAge: 900000, httpOnly: true });
     }
+    res.locals.__ = res.__.bind(req);       
+    res.locals.locale = req.getLocale();
+    res.locals.active = '';               
     next();
 });
 
+  // Patch res.render to always include __ and active
+app.use((req, res, next) => {
+    const originalRender = res.render;
+    res.render = function(view, options = {}, callback) {
+      options.__ = options.__ || res.__;
+      options.active = options.active || res.locals.active || '';
+      return originalRender.call(this, view, options, callback);
+    };
+    next();
+  });
+  
 
 // Use body-parser middleware to parse URL-encoded and JSON data sent via POST requests.
 // The { extended: false } option tells body-parser to use the classic encoding.
@@ -225,41 +238,39 @@ app.get('/report', (req, res) => {
   );
 });
 
-
 app.get('/survey', (req, res) => {
-    const language = 'en';  // This can be dynamically set
-    const questions = patientSurvey.enumerateQuestions(language);  // Get questions in selected language
-    const questionNames = patientSurvey.enumerateQuestionNames(language);  // Get question names in selected language
-    res.render('survey', { questions, questionNames, language });
-        
-    // res.render('survey',
-    //     {
-    //         "active": "survey",
-    //         "res": res,
-    //         "survey": PatientModule
-    //     }
-    // );
-});
+    const lang = req.query.lang === 'sw' ? 'sw' : 'en';
+    res.render('survey', { survey: patientSurvey, active: 'survey', lang: lang, res });
+  });
+  
 
-app.post('/submit-survey', (req, res) => {
-    const { responses } = req.body;
+  app.post('/submit-survey', (req, res) => {
+    const responses = req.body;
+
+    if (!responses || Object.keys(responses).length === 0) {
+        return res.status(400).send('No survey data received');
+    }
+
+    console.log('Received responses:', responses);
 
     try {
+        const responseValues = Object.values(responses); 
         const surveyResponse = new SurveyResponse(
-            WebSurveyModule.def,
-            responses,
+            PatientModule.def,
+            responseValues,  
             '', '', null, null,
             Date.now(), null,
             0, null,
-            ModuleType.WebSurvey
+            ModuleType.PatientModule 
         );
-
-        console.log('Web survey submitted:', surveyResponse);
-        res.send('Web survey submitted successfully');
+        console.log('Survey response:', surveyResponse);
+        res.send('Survey submitted successfully!');
     } catch (err) {
-        res.status(400).send('Error: ' + err.message);
+        console.error('Error processing survey:', err);
+        res.status(500).send('Error: ' + err.message);
     }
 });
+
 
 //hardcoded for testing
 const users = [
@@ -327,19 +338,39 @@ app.get('/report', (req, res) => {
   });
 });
 
-app.get('/survey', (req, res) => {
-    const language = 'en';  // This can be dynamically set
-    const questions = patientSurvey.enumerateQuestions(language);  // Get questions in selected language
-    const questionNames = patientSurvey.enumerateQuestionNames(language);  // Get question names in selected language
-    res.render('survey', { questions, questionNames, language });
-});
 
+app.get('/survey', (req, res) => {
+    const lang = req.query.lang === 'sw' ? 'sw' : 'en';
+    res.render('survey', { survey: patientSurvey, active: 'survey', lang: lang, res });
+  });
+  
 
 // Handling survey submission
 app.post('/submit-survey', (req, res) => {
     const responses = req.body;
-    console.log('Survey responses:', responses);
-    res.send('Thank you for your submission!');
+
+    if (!responses || Object.keys(responses).length === 0) {
+        return res.status(400).send('No survey data received');
+    }
+
+    console.log('Received responses:', responses);
+
+    try {
+        const responseValues = Object.values(responses); 
+        const surveyResponse = new SurveyResponse(
+            PatientModule.def,
+            responseValues,  
+            '', '', null, null,
+            Date.now(), null,
+            0, null,
+            ModuleType.PatientModule 
+        );
+        console.log('Survey response:', surveyResponse);
+        res.send('Survey submitted successfully!');
+    } catch (err) {
+        console.error('Error processing survey:', err);
+        res.status(500).send('Error: ' + err.message);
+    }
 });
   
 // Endpoint to which the csv file upload goes

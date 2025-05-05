@@ -1,31 +1,85 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Patient Satisfaction Survey</title>
-</head>
+  <%- contentFor('pageHead') %>
+  <title>Patient Survey</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+    }
+    .question-block {
+      margin-bottom: 2rem;
+      padding: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .lang-switcher {
+      margin-bottom: 1.5rem;
+    }
+  </style>
+
+<%- contentFor('pageBody') %>
 <body>
-    <h1>Patient Satisfaction Survey</h1>
-    <form action="/submit-survey" method="POST">
-        <% questions.forEach((question, index) => { %>
-            <div class="question">
-                <h3><%= question %></h3> <!-- Displaying the question text -->
-                <div class="options">
-                    <% 
-                        // Parse the options from the questionText (split by '\n')
-                        const options = patientSurvey.questions[index].questionText[language].split('\n'); 
-                    %>
-                    <% options.forEach((option, optionIndex) => { %>
-                        <label>
-                            <input type="radio" name="<%= questionNames[index] %>" value="<%= optionIndex + 1 %>">
-                            <%= option.trim() %>  <!-- Displaying the option text -->
-                        </label><br>
-                    <% }); %>
-                </div>
-            </div>
-        <% }); %>
-        <button type="submit">Submit</button>
-    </form>
+  <div class="lang-switcher">
+    <strong>Language:</strong>
+    <a href="/survey?lang=en">English</a> |
+    <a href="/survey?lang=sw">Swahili</a>
+  </div>
+
+  <form method="POST" action="/submit-survey">
+    <% survey.questions.forEach((question, index) => { 
+      const lines = question.questionText[lang].split('\n');
+    %>
+      <div class="question-block">
+        <p><strong><%= lines[0] %></strong></p>
+        <% for (let i = 1; i < lines.length; i++) { %>
+          <div>
+            <label>
+              <input type="radio" name="q<%= index %>" value="<%= i %>" required>
+              <%= lines[i] %>
+            </label>
+          </div>
+        <% } %>
+      </div>
+    <% }); %>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <!-- Popup for success message -->
+  <div id="popup" class="popup">
+    <h3>Thank you for your submission!</h3>
+    <button id="close-popup">Close</button>
+  </div>
+
+  <script>
+    // Function to handle the form submission via AJAX
+    document.getElementById('survey-form').addEventListener('submit', function(e) {
+      e.preventDefault(); // Prevent form from submitting traditionally
+
+      const formData = new FormData(this); // Get form data
+
+      fetch('/submit-survey', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json()) // Parse JSON response
+      .then(data => {
+        if (data.message) {
+          // Show success popup
+          document.getElementById('popup').style.display = 'block';
+        } else {
+          alert('Error: ' + data.error);
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while submitting the survey.');
+      });
+    });
+
+    // Close the popup when the "Close" button is clicked
+    document.getElementById('close-popup').addEventListener('click', function() {
+      document.getElementById('popup').style.display = 'none';
+    });
+  </script>
+
 </body>
-</html>
