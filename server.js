@@ -249,6 +249,11 @@ app.get('/survey', (req, res) => {
   res.render('survey', { survey: patientSurvey, active: 'survey', lang: lang, res });
 });
 
+app.get('/facilities', (req, res) => {
+  console.log(JSON.stringify(healthFacModel.getAll()));
+  res.render('showfacilities', { active: 'survey', res, facilityMatches: healthFacModel.getAll()});
+});
+
 app.post('/submit-survey', (req, res) => {
     const responses = req.body;
 

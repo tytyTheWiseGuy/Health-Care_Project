@@ -1,0 +1,21 @@
+<%- contentFor('pageHead') %>
+<title><%= res.__("apptitle") %></title>
+<%- contentFor('pageBody') %>
+
+<h1>Facilities</h1>
+    <table>
+        <tr>
+            <th>Facility Name</th>
+            <th>Region</th>
+            <th>District</th>
+        </tr>
+    
+        <% facilityMatches.forEach(fac => { %>
+            <tr>
+                <td><%- fac.FacilityName %></td>
+                <td><%- fac.Region %></td>
+                <td><%- fac.District %></td>
+            </tr>
+        <%}); %>    
+    </table>
+</pre>

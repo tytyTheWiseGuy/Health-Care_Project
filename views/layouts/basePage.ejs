@@ -36,8 +36,8 @@
                     </li>
                 </ul>
                 
-                <form class="d-flex m-2" role="search">
-                  <input class="form-control me-2" type="search" placeholder="<%= __("search-facilities") %>" aria-label="<%= __("search") %>">
+                <form class="d-flex m-2" role="search" action="/facilities" method="GET">
+                  <input class="form-control me-2" name="q" type="search" placeholder="<%= __("search-facilities") %>" aria-label="<%= __("search") %>">
                   <button class="btn btn-outline-success" type="submit"><%= __("search") %></button>
                 </form>
 
