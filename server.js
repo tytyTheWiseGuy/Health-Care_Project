@@ -169,6 +169,21 @@ const userAccountModel = new UserAccountModel(db);
  * Page Routes
  ********************************/
 
+app.get('/register', ensureAuthenticated, (req, res) => {
+    // Only admins should have access
+    if (req.user.userType !== 'admin') {
+      return res.redirect('/login');
+    }
+  
+    res.render('register', {
+      active: 'register',
+      res,
+    });
+  });
+
+
+  
+
 // Load index page:
 app.get('/', (req, res) => {
   res.render('index', { active: 'home', res });
@@ -203,7 +218,16 @@ app.post('/login', (req, res, next) => {
     })(req, res, next);
   });
   
-
+  app.get('/facilities/:id', (req, res) => {
+    const id = req.params.id;
+    const facility = healthFacilityModel.getById(id);
+    const feedbacks = reportModel.getByFacilityId(id);  
+  
+    if (!facility) return res.status(404).send('Facility not found');
+  
+    res.render('facilityReports', { facility, feedbacks });
+  });
+  
 // Logout route
 app.get('/logout', (req, res, next) => {
     req.logout(err => {
@@ -319,6 +343,8 @@ app.get('/admin', (req, res) => {
   res.render('admin', { active: 'admin', res, feedbacks: [] });
 });
 
+  
+
 // Load medical page:
 app.get('/medical', ensureAuthenticated, (req, res) => {
   const govFeedbacks = [
@@ -328,6 +354,8 @@ app.get('/medical', ensureAuthenticated, (req, res) => {
   res.render('medical', { active: 'medical', res, govFeedbacks });
 });
 
+
+  
 // Load report page:
 app.get('/report', (req, res) => {
   const allSurveys = surveyModel.findAll();
@@ -428,8 +456,63 @@ app.get('/css/compiled.css', (req, res) => {
   res.set('Content-Type', 'text/css');
   res.send(compressedCss.css);
 });
-  
 
+app.post('/register', ensureAuthenticated, async (req, res) => {
+    if (req.user.userType !== 'admin') {
+      return res.redirect('/login');
+    }
+  
+    const {
+      userName,
+      email,
+      phoneNumber,
+      password,
+      region,
+      dateOfBirth,
+      userType
+    } = req.body;
+  
+    try {
+      const existing = userAccountModel.findByPhone(phoneNumber);
+      if (existing) {
+        return res.render('register', {
+          active: 'register',
+          res,
+          errorMessage: 'A user with that phone number already exists.'
+        });
+      }
+  
+      const hashed = await bcrypt.hash(password, 10);
+      const dateCreated = new Date().toISOString();
+  
+      userAccountModel.create(
+        dateCreated,
+        userName,
+        email,
+        region,
+        phoneNumber,
+        hashed,
+        dateOfBirth,
+        userType
+      );
+  
+      res.render('register', {
+        active: 'register',
+        res,
+        successMessage: '✅ New user successfully registered.'
+      });
+    } catch (err) {
+  console.error('❌ Error registering new user:', err);  // FULL error, not just err.message
+  res.render('register', {
+    active: 'register',
+    res,
+    errorMessage: '❌ Failed to register user.'
+  });
+}
+  });
+  
+  
+  
 
 // Start the server
 app.listen(PORT, () => {
