@@ -7,6 +7,7 @@
 <%- contentFor('pageBody') %>
 <body class="bg-light">
     <div class="container py-5">
+        <a href="/" class="btn btn-outline-secondary me-2">Back to Home</a>
         <a href="/logout" class="btn btn-outline-danger">Logout</a>
         <h1 class="text-center mb-4">Welcome, Admin</h1>
 
@@ -64,10 +65,25 @@
 
     <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
     <script>
-        const map = L.map('map').setView([38.8977, -77.0365], 13);
+        const map = L.map('map').setView([-6.3690, 34.8888], 6); // 🇹🇿 Tanzania
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18
         }).addTo(map);
+
+        const facilities = [
+      { name: "Muhimbili National Hospital", lat: -6.8035, lon: 39.2711 },
+      { name: "Bugando Medical Centre", lat: -2.5235, lon: 32.8932 },
+      { name: "Kilimanjaro Christian Medical Centre", lat: -3.2262, lon: 37.3262 },
+      { name: "Mbeya Zonal Referral Hospital", lat: -8.9090, lon: 33.4561 },
+      { name: "Benjamin Mkapa Hospital", lat: -6.1605, lon: 35.7450 }
+    ];
+
+    facilities.forEach(facility => {
+        L.marker([facility.lat, facility.lon])
+    .addTo(map)
+    .bindPopup(`<b>${facility.name}</b><br><a href="/facilities/${facility.id}">View Reports</a>`);
+
+    });
     </script>
 
     <script src="https://cdn.jsdelivr.net/chartist.js/latest/chartist.min.js"></script>

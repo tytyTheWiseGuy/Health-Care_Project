@@ -1,0 +1,60 @@
+<%- contentFor('pageHead') %>
+<title>Register New User</title>
+
+<%- contentFor('pageBody') %>
+<body class="d-flex justify-content-center align-items-center min-vh-100 bg-light">
+  <div class="container p-4 bg-white rounded shadow" style="max-width: 500px;">
+    <h1 class="text-center text-primary mb-4">Register New User</h1>
+
+    <% if (typeof errorMessage !== 'undefined') { %>
+      <div class="alert alert-danger"><%= errorMessage %></div>
+    <% } %>
+
+    <% if (typeof successMessage !== 'undefined') { %>
+      <div class="alert alert-success"><%= successMessage %></div>
+    <% } %>
+
+    <form method="POST" action="/register">
+      <div class="mb-3">
+        <label for="userName" class="form-label">Full Name</label>
+        <input type="text" class="form-control" id="userName" name="userName" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" class="form-control" id="email" name="email" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="phone" class="form-label">Phone Number</label>
+        <input type="text" class="form-control" id="phone" name="phoneNumber" placeholder="+1 603-123-4567" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="region" class="form-label">Region</label>
+        <input type="text" class="form-control" id="region" name="region" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="dob" class="form-label">Date of Birth</label>
+        <input type="date" class="form-control" id="dob" name="dateOfBirth" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="accountType" class="form-label">Account Type</label>
+        <select class="form-select" id="accountType" name="userType" required>
+          <option value="">Select account type</option>
+          <option value="admin">System Administrator</option>
+          <option value="med-fac">Medical Facility or Practitioner</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" name="password" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">Register</button>
+    </form>
+  </div>
+</body>
