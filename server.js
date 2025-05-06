@@ -16,7 +16,6 @@ const passport = require('passport');
 const LocalStrategy = require('passport-local').Strategy;
 const { baseSurvey, patientSurvey } = require('./data/surveyStr.js');
 const csv = require('csv-parser');
-const fileUpload = require('express-fileupload');
 
 // ===========================
 // Model Imports
@@ -30,6 +29,11 @@ const PatientModuleModel = require('./models/PatientModule.js');
 const config = require('./config');
 const { connectToDatabase } = require('./database');
 
+const fileUpload = require('express-fileupload');
+const HealthFacilityModel = require('./models/HealthFacility.js');
+const { holisticScoreTrendAll, avgWaitTime } = require('./data/reporting.js');
+
+// Create Express app and setup DB
 // ===========================
 // Express App Setup
 // ===========================
@@ -38,6 +42,8 @@ const PORT = process.env.PORT || 3001;
 const db = connectToDatabase();
 const userAccountModel = new UserAccountModel(db);
 const surveyModel = new SurveyModel(db);
+const healthFacModel = new HealthFacilityModel(db);
+const textSurveyModel = new PatientModuleModel(db);
 const stmt = db.prepare("PRAGMA table_info(UserAccount)");
 console.log("\ud83d\udccb UserAccount Table Structure:", stmt.all());
 
@@ -156,6 +162,38 @@ app.post('/login', (req, res, next) => {
   })(req, res, next);
 });
 
+// Logout route
+app.get('/logout', (req, res, next) => {
+    req.logout(err => {
+      if (err) return next(err);
+      req.session.destroy(() => {
+        res.clearCookie('connect.sid'); // Optional: clear cookie
+        res.redirect('/login');
+      });
+    });
+  });
+
+// Load admin page:
+// app.get('/admin', (req, res) => {
+app.get('/admin', ensureAuthenticated, (req, res) => {
+  const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  // Get past week of trend
+  const weekScores = holisticScoreTrendAll(surveyModel, healthFacModel, textSurveyModel, new Date(Date.now() - 6 * 24 * 60 * 60 * 1000), 6);
+  let pairedSeries = {};
+  
+  let day = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
+
+  let dows = [];
+
+  weekScores.forEach(weekScore => {
+    pairedSeries[daysOfWeek[day.getDay()]] = weekScore;
+    dows = [...dows, daysOfWeek[day.getDay()]];
+    day = new Date(day.getTime() + 24 * 60 * 60 * 1000);  // next day
+  });
+  res.render('admin', { active: 'admin', res, feedbacks: [] , dows: dows, series: weekScores, waittime: avgWaitTime(surveyModel, textSurveyModel)});
+});
+
 app.get('/register', ensureAuthenticated, (req, res) => {
   if (req.user.userType !== 'admin') return res.redirect('/login');
   res.render('register', { active: 'register', res });
@@ -198,17 +236,91 @@ app.get('/survey', (req, res) => {
 });
 
 app.post('/submit-survey', (req, res) => {
-  const responses = req.body;
-  if (!responses || Object.keys(responses).length === 0) return res.status(400).send('No survey data received');
-  try {
-    const responseValues = Object.values(responses);
-    const surveyResponse = new SurveyResponse(PatientModule.def, responseValues, '', '', null, null, Date.now(), null, 0, null, ModuleType.PatientModule);
-    console.log('Survey response:', surveyResponse);
-    res.send('Survey submitted successfully!');
-  } catch (err) {
-    console.error('Error processing survey:', err);
-    res.status(500).send('Error: ' + err.message);
-  }
+    const responses = req.body;
+
+    if (!responses || Object.keys(responses).length === 0) {
+        return res.status(400).send('No survey data received');
+    }
+
+    console.log('Received responses:', responses);
+
+    try {
+        const responseValues = Object.values(responses); 
+        const surveyResponse = new SurveyResponse(
+            PatientModule.def,
+            responseValues,  
+            '', '', null, null,
+            Date.now(), null,
+            0, null,
+            ModuleType.PatientModule 
+        );
+        console.log('Survey response:', surveyResponse);
+        res.send('Survey submitted successfully!');
+    } catch (err) {
+        console.error('Error processing survey:', err);
+        res.status(500).send('Error: ' + err.message);
+    }
+});
+  
+// Endpoint to which the csv file upload goes
+app.post('/upload-csv', function(req, res) {
+    console.log(req.files.csvFile); // the uploaded file object
+
+    const surveyModel = new SurveyModel(db);
+    const textSurveyModel = new PatientModuleModel(db);
+
+    let results = [];
+    fs.createReadStream(req.files.csvFile.tempFilePath).pipe(csv())
+    .on('data', (data) => results.push(data)) 
+    .on('end', () => {
+        results.forEach(element => {
+            let resp_arr = [];
+            let resp_arr_module = [];
+            console.log(element);
+
+            baseSurvey.enumerateColumnNames().forEach(
+                q => {
+                    console.log(q);
+                    resp_arr.push(element[q]);
+                }
+            );
+
+            PatientModule.def.enumerateColumnNames().forEach(
+                q => {
+                    console.log(q);
+                    resp_arr_module.push(element[q]);
+                }
+            );
+
+            console.log(resp_arr);
+            console.log(resp_arr_module);
+
+            const survey = new SurveyResponse(baseSurvey, resp_arr);
+            const patModule = new PatientModule(resp_arr_module);
+            survey.moduleType = ModuleType.PatientSurvey;
+            survey.patientID = textSurveyModel.create(patModule).id;
+            surveyModel.create(survey);
+        });
+
+        res.redirect('/admin');
+        // res.render('admin', {
+        //     active: 'admin',
+        //     res: res,
+        //     feedbacks: [],
+        //     successMessage: 'Data uploaded!'
+        // });
+    });
+  // const responses = req.body;
+  // if (!responses || Object.keys(responses).length === 0) return res.status(400).send('No survey data received');
+  // try {
+  //   const responseValues = Object.values(responses);
+  //   const surveyResponse = new SurveyResponse(PatientModule.def, responseValues, '', '', null, null, Date.now(), null, 0, null, ModuleType.PatientModule);
+  //   console.log('Survey response:', surveyResponse);
+  //   res.send('Survey submitted successfully!');
+  // } catch (err) {
+  //   console.error('Error processing survey:', err);
+  //   res.status(500).send('Error: ' + err.message);
+  // }
 });
 
 app.get('/css/compiled.css', (req, res) => {

@@ -19,3 +19,5 @@ node_modules/
 *.log
 
 .nyc_output/
+
+**/patient_survey_data.csv

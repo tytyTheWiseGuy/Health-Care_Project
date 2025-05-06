@@ -1,9 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 
+const numFacilities = 2000;
+
 // Max options for each question
 const maxOptions = [
-    3, 4, 6, 4, 3, 5, 5, 2, 2, 4,
+    numFacilities, 3, 4, 6, 4, 3, 5, 5, 2, 2, 4,
     4, 4, 4, 2, 4, 4, 4, 4, 4, 4,
     6, 6
 ];
@@ -20,8 +22,9 @@ function generateAnswer(moduleType = 'patientSurvey') {
     return [id, moduleType, ...responses];
 }
   
-function generateCSV(entries = 100, moduleType = 'patientSurvey') {
+function generateCSV(entries = 10000, moduleType = 'patientSurvey') {
     const header = ['ID', 'moduleType',
+        "q_faccode",
         "q_consent",
         "q_need",
         "q_whynot",

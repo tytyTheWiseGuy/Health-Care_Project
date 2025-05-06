@@ -81,5 +81,5 @@ class HealthFacilityModel {
     }
   }
   
-  module.exports = HealthFacility;
+  module.exports = HealthFacilityModel;
   
