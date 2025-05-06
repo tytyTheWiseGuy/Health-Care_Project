@@ -1,4 +1,6 @@
-// Imports
+// ===========================
+// Imports and Dependencies
+// ===========================
 const fs = require('fs');
 const express = require('express');
 const bcrypt = require('bcrypt');
@@ -16,7 +18,9 @@ const { baseSurvey, patientSurvey } = require('./data/surveyStr.js');
 const csv = require('csv-parser');
 const fileUpload = require('express-fileupload');
 
-// Import models
+// ===========================
+// Model Imports
+// ===========================
 const UserAccountModel = require('./models/UserAccountModel.js');
 const { Survey, ModuleType } = require('./data/survey');
 const SurveyModel = require('./models/Survey');
@@ -26,7 +30,9 @@ const PatientModuleModel = require('./models/PatientModule.js');
 const config = require('./config');
 const { connectToDatabase } = require('./database');
 
-// App setup
+// ===========================
+// Express App Setup
+// ===========================
 const app = express();
 const PORT = process.env.PORT || 3001;
 const db = connectToDatabase();
@@ -35,10 +41,14 @@ const surveyModel = new SurveyModel(db);
 const stmt = db.prepare("PRAGMA table_info(UserAccount)");
 console.log("\ud83d\udccb UserAccount Table Structure:", stmt.all());
 
+// ===========================
 // Localization
+// ===========================
 const i18n = new I18n({ locales: ['en', 'sp'], directory: path.join(__dirname, 'locales') });
 
-// Middleware setup
+// ===========================
+// Middleware Configuration
+// ===========================
 let compressedCss = sass.compile("scss/custom.scss", { style: "compressed" });
 app.use(express.static('public'));
 app.use('/bootstrap', express.static(__dirname + '/node_modules/bootstrap/dist/'));
@@ -55,7 +65,9 @@ app.use(passport.session());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 
-// Localization helpers
+// ===========================
+// Localization Helpers
+// ===========================
 app.use((req, res, next) => {
   if (req.cookies?.lang) i18n.setLocale(req, req.cookies.lang);
   if (req.query.lang) {
@@ -78,10 +90,15 @@ app.use((req, res, next) => {
   next();
 });
 
+// ===========================
+// Logging
+// ===========================
 const accessLogStream = fs.createWriteStream(path.join(__dirname, config.LOG_FILE), { flags: 'a' });
 app.use(morgan('combined', { stream: accessLogStream }));
 
-// Passport config
+// ===========================
+// Passport Configuration
+// ===========================
 passport.use(new LocalStrategy({
   usernameField: 'phone',
   passwordField: 'password',
@@ -111,12 +128,20 @@ function ensureAuthenticated(req, res, next) {
   res.redirect('/login');
 }
 
-/********************************
- * Routes
- ********************************/
-
+// ===========================
+// Routes
+// ===========================
 app.get('/', (req, res) => res.render('index', { active: 'home', res }));
 app.get('/login', (req, res) => res.render('login', { active: 'login', res }));
+app.get('/logout', (req, res, next) => {
+  req.logout(err => {
+    if (err) return next(err);
+    req.session.destroy(() => {
+      res.clearCookie('connect.sid');
+      res.redirect('/login');
+    });
+  });
+});
 
 app.post('/login', (req, res, next) => {
   passport.authenticate('local', (err, user, info) => {
@@ -129,16 +154,6 @@ app.post('/login', (req, res, next) => {
       return res.redirect('/login');
     });
   })(req, res, next);
-});
-
-app.get('/logout', (req, res, next) => {
-  req.logout(err => {
-    if (err) return next(err);
-    req.session.destroy(() => {
-      res.clearCookie('connect.sid');
-      res.redirect('/login');
-    });
-  });
 });
 
 app.get('/register', ensureAuthenticated, (req, res) => {
@@ -164,7 +179,6 @@ app.post('/register', ensureAuthenticated, async (req, res) => {
 });
 
 app.get('/admin', ensureAuthenticated, (req, res) => res.render('admin', { active: 'admin', res, feedbacks: [] }));
-
 app.get('/medical', ensureAuthenticated, (req, res) => {
   const govFeedbacks = [
     { source: "Health Admin", message: "Update vaccine protocol by June." },
@@ -203,5 +217,7 @@ app.get('/css/compiled.css', (req, res) => {
   res.send(compressedCss.css);
 });
 
-// Start server
+// ===========================
+// Start Server
+// ===========================
 app.listen(PORT, () => console.log(`Server is running at http://localhost:${PORT}`));
