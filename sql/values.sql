@@ -1,5 +1,5 @@
-INSERT INTO HealthFacility (ID, FacilityNumber, FacilityName, Latitude, Longitude, CommonName, Region, District, Council, Ward, Village, Street, PhysicalAddress, FacilityType, FacilityTypeCategory, OperatingStatus, Ownership, DateOpened, OfficialPhoneNumber, MTUHA, CTC_ID, msd_id, PostalAddress, OfficialEmail, Website) VALUES 
-(15077, '121333-9', 'A TO Z', NULL, NULL, 'A TO Z STAFF DISPENDSARY', 'Arusha Region', 'Arusha District', 'Arusha CC', 'Olmoti', NULL, NULL, NULL, 'Dispensary', NULL, 'Operating', 'Company/Business Name Private A TO Z TEXTILE MILLS LIMITED', '2022-06-16', '784755558', NULL, NULL, NULL, 'P.O.BOX 945', 'atozmgt@gmail.com', 'www.azpfl.com');
+-- INSERT INTO HealthFacility (ID, FacilityNumber, FacilityName, Latitude, Longitude, CommonName, Region, District, Council, Ward, Village, Street, PhysicalAddress, FacilityType, FacilityTypeCategory, OperatingStatus, Ownership, DateOpened, OfficialPhoneNumber, MTUHA, CTC_ID, msd_id, PostalAddress, OfficialEmail, Website) VALUES 
+-- (15077, '121333-9', 'A TO Z', 123.123, 456.456, 'A TO Z STAFF DISPENDSARY', 'Arusha Region', 'Arusha District', 'Arusha CC', 'Olmoti', NULL, NULL, NULL, 'Dispensary', NULL, 'Operating', 'Company/Business Name Private A TO Z TEXTILE MILLS LIMITED', '2022-06-16', '784755558', NULL, NULL, NULL, 'P.O.BOX 945', 'atozmgt@gmail.com', 'www.azpfl.com');
 
 INSERT INTO adminInfo (adminId, facilityAffiliation, affiliation) VALUES
 (1, 1, 'supervisor');
@@ -30,8 +30,8 @@ INSERT INTO ReportToHealthFacility (reportId, healthFacilityId) VALUES
 INSERT INTO AuditModule (ID, moduleType, question1Response, question2Response, question3Response) VALUES
 (1, 'Compliance Check', 0, 1, 1);
 
-INSERT INTO PatientModule (ID, moduleType, question1Response, question2Response, question3Response, question4Response, question5Response, question6Response, question7Response, question8Response, question9Response, question10Response, question11Response, question12Response, question13Response, question14Response, question15Response, question16Response, question17Response, question18Response, question19Response, question20Response, question21Response, question22Response) VALUES
-(1, 'Patient Survey', 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+-- INSERT INTO PatientModule (ID, moduleType, question1Response, question2Response, question3Response, question4Response, question5Response, question6Response, question7Response, question8Response, question9Response, question10Response, question11Response, question12Response, question13Response, question14Response, question15Response, question16Response, question17Response, question18Response, question19Response, question20Response, question21Response, question22Response) VALUES
+-- (1, 'Patient Survey', 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
 
 INSERT INTO WebSurveyModule (ID, moduleType, question1Response, question2Response, question3Response) VALUES
 (1, 'Online Feedback', 1, 1, 1);
