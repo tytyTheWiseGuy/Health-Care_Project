@@ -318,15 +318,15 @@ app.get('/logout', (req, res, next) => {
   });
 
 // Load admin page:
-//app.get('/admin', (req, res) => {
+// app.get('/admin', (req, res) => {
 app.get('/admin', ensureAuthenticated, (req, res) => {
   const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
   // Get past week of trend
-  const weekScores = holisticScoreTrendAll(surveyModel, healthFacModel, textSurveyModel, new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), 7);
+  const weekScores = holisticScoreTrendAll(surveyModel, healthFacModel, textSurveyModel, new Date(Date.now() - 6 * 24 * 60 * 60 * 1000), 6);
   let pairedSeries = {};
   
-  let day = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  let day = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
 
   let dows = [];
 

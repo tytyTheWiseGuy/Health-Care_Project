@@ -187,6 +187,17 @@ class SurveyModel {
         }
     }
 
+    findByFacilityDateRange(facId, timeStart, timeEnd) {
+        try {
+            const query = 'SELECT * FROM Survey WHERE q_faccode = ? AND uploadDate < ? AND uploadDate > ?';
+            const stmt = this.db.prepare(query);
+            return stmt.all(facId, new Date(timeEnd).getTime(), new Date(timeStart).getTime());
+        } catch (error) {
+            console.error('Error finding surveys by facility:', error);
+            throw error;
+        }
+    }
+
     findByModerator(userId) {
         try {
             const query = 'SELECT * FROM Survey WHERE moderatedBy = ?';

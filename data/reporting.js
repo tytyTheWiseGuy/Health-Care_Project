@@ -20,7 +20,7 @@ function holisticScore(surveyModel, textSurveyModel, facilityId, timeStart, time
     let score = 0;
     let count = 0;
 
-    surveys = surveyModel.findByFacility(facilityId);
+    surveys = surveyModel.findByFacilityDateRange(facilityId, timeStart, timeEnd);
     console.log(surveys);
     surveys.forEach(survey => {
         count++;
