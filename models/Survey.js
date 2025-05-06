@@ -180,7 +180,7 @@ class SurveyModel {
         try {
             const query = 'SELECT * FROM Survey WHERE q_faccode = ?';
             const stmt = this.db.prepare(query);
-            return stmt.all(userId);
+            return stmt.all(facId);
         } catch (error) {
             console.error('Error finding surveys by facility:', error);
             throw error;
