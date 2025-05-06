@@ -29,6 +29,8 @@ create table Survey (
     FOREIGN KEY (auditID) REFERENCES AuditModule(ID),
     FOREIGN KEY (patientID) REFERENCES PatientModule(ID),
     FOREIGN KEY (webID) REFERENCES WebSurveyModule(ID)
+
+    -- FOREIGN KEY (q_faccode) REFERENCES HealthFacility(ID)
 );
 
 create table AuditModule (
@@ -44,10 +46,28 @@ create table PatientModule (
     ID                  INTEGER PRIMARY KEY,
     moduleType          TEXT NOT NULL,
 
-    q_patient_id   INT NOT NULL,
-    q_symptoms   TEXT,
-    q_duration   INT NOT NULL,
-    q_medication   TEXT
+    q_consent   INTEGER,
+    q_need   INTEGER,
+    q_whynot   INTEGER,
+    q_time   INTEGER,
+    q_vitals   INTEGER,
+    q_vitalstime   INTEGER,
+    q_postvitals   INTEGER,
+    q_comfort   INTEGER,
+    q_condition   INTEGER,
+    q_tests   INTEGER,
+    q_testreason   INTEGER,
+    q_medicine   INTEGER,
+    q_medicinereasons   INTEGER,
+    q_inform   INTEGER,
+    q_privacy   INTEGER,
+    q_cleanliness   INTEGER,
+    q_respect   INTEGER,
+    q_concern   INTEGER,
+    q_payment   INTEGER,
+    q_overall   INTEGER,
+    q_best   INTEGER,
+    q_worst   INTEGER
 );
 
 create table WebSurveyModule (
@@ -107,9 +127,31 @@ create table ReportToHealthFacility (
 );
 
 create table HealthFacility (
-    ID        INTEGER PRIMARY KEY,
-    name      TEXT NOT NULL,
-    location  TEXT NOT NULL
+    ID                  INTEGER PRIMARY KEY,
+    FacilityNumber      TEXT NOT NULL,
+    FacilityName        TEXT NOT NULL,
+    Latitude            TEXT, -- NOT NULL,
+    Longitude           TEXT, -- NOT NULL,
+    CommonName          TEXT, -- NOT NULL,   -- Removed constraints to make Dan's facility_insert.sql not throw errors
+    Region              TEXT NOT NULL,
+    District            TEXT NOT NULL,
+    Council             TEXT NOT NULL,
+    Ward                TEXT, -- NOT NULL,
+    Village             TEXT, -- NOT NULL,
+    Street              TEXT,
+    PhysicalAddress     TEXT,
+    FacilityType        TEXT, -- NOT NULL,
+    FacilityTypeCategory    TEXT, -- NOT NULL,
+    OperatingStatus     TEXT NOT NULL,
+    Ownership           TEXT NOT NULL,
+    DateOpened          TEXT,
+    OfficialPhoneNumber     TEXT,
+    MTUHA               TEXT,
+    CTC_ID              TEXT,
+    msd_id              TEXT,
+    PostalAddress       TEXT,
+    OfficialEmail       TEXT,
+    Website             TEXT
 );
 
 create table HealthService (

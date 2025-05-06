@@ -1,3 +1,5 @@
+const { PatientModule } = require("../data/module");
+
 class PatientModuleModel {
     constructor(db) {
         this.db = db;
@@ -20,7 +22,31 @@ class PatientModuleModel {
         try {
             const query = 'SELECT * FROM PatientModule WHERE ID = ?';
             const stmt = this.db.prepare(query);
-            return stmt.get(id);
+            const info = stmt.get(id);
+            return new PatientModule([
+                info.q_consent,
+                info.q_need,
+                info.q_whynot,
+                info.q_time,
+                info.q_vitals,
+                info.q_vitalstime,
+                info.q_postvitals,
+                info.q_comfort,
+                info.q_condition,
+                info.q_tests,
+                info.q_test_reason,
+                info.q_medicine,
+                info.q_medicinereasons,
+                info.q_inform,
+                info.q_privacy,
+                info.q_cleanliness,
+                info.q_respect,
+                info.q_concern,
+                info.q_payment,
+                info.q_overall,
+                info.q_best,
+                info.q_worst]
+              );
         } catch (error) {
             console.error('Error retrieving patient module:', error);
             throw error;
@@ -30,7 +56,7 @@ class PatientModuleModel {
     // Create from a patient module object
     create(survey) {
         const id = this.createMan(survey.moduleType,
-            survey.surveyDef.questions, survey.responses
+            PatientModule.def.questions, survey.responses
         ).id;
         survey.id = id;
         return survey;
@@ -49,35 +75,14 @@ class PatientModuleModel {
 
         try {
             const query = `INSERT INTO PatientModule (
-                moduleType, question1Response, question2Response, question3Response, question4Response, question5Response, question6Response, question7Response, question8Response, question9Response, question10Response, question11Response, question12Response, question13Response, question14Response, question15Response, question16Response, question17Response, question18Response, question19Response, question20Response, question21Response, question22Response
+                moduleType, `+ columnStr +`
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
             
             const stmt = this.db.prepare(query);
-            const info = stmt.run(moduleType, question1Response, question2Response, question3Response, question4Response, question5Response, question6Response, question7Response, question8Response, question9Response, question10Response, question11Response, question12Response, question13Response, question14Response, question15Response, question16Response, question17Response, question18Response, question19Response, question20Response, question21Response, question22Response);
+            const info = stmt.run(moduleType, ...responses);
             return {
                 id: info.lastInsertRowid,
-                question1Response,
-                question2Response, 
-                question3Response, 
-                question4Response, 
-                question5Response, 
-                question6Response, 
-                question7Response, 
-                question8Response, 
-                question9Response, 
-                question10Response, 
-                question11Response, 
-                question12Response, 
-                question13Response, 
-                question14Response, 
-                question15Response, 
-                question16Response, 
-                question17Response, 
-                question18Response, 
-                question19Response, 
-                question20Response, 
-                question21Response, 
-                question22Response
+                ...responses
             };
         } catch (error) {
             console.error('Error creating survey:', error);
