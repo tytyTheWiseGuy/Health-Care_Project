@@ -27,7 +27,7 @@ const { connectToDatabase } = require('./database');
 const fileUpload = require('express-fileupload');
 const PatientModuleModel = require('./models/PatientModule.js');
 const HealthFacilityModel = require('./models/HealthFacility.js');
-const { holisticScoreTrendAll } = require('./data/reporting.js');
+const { holisticScoreTrendAll, avgWaitTime } = require('./data/reporting.js');
 
 // Create Express app and setup DB
 const app = express();
@@ -335,7 +335,7 @@ app.get('/admin', ensureAuthenticated, (req, res) => {
     dows = [...dows, daysOfWeek[day.getDay()]];
     day = new Date(day.getTime() + 24 * 60 * 60 * 1000);  // next day
   });
-  res.render('admin', { active: 'admin', res, feedbacks: [] , dows: dows, series: weekScores});
+  res.render('admin', { active: 'admin', res, feedbacks: [] , dows: dows, series: weekScores, waittime: avgWaitTime(surveyModel, textSurveyModel)});
 });
 
 // Load medical page:

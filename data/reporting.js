@@ -113,4 +113,8 @@ function holisticScoreTrendAll(surveyModel, healthFacilityModel, textSurveyModel
     return retArr;
 }
 
-module.exports = {holisticScore, holisticScoreTrend, holisticScoreTrendAll};
+function avgWaitTime(surveyModel, textSurveyModel) {
+    return " -- not yet implemented -- ";
+}
+
+module.exports = {holisticScore, holisticScoreTrend, holisticScoreTrendAll, avgWaitTime};
