@@ -94,6 +94,14 @@ class SurveyDef {
         });
         return questionNames;
     }
+
+    enumerateColumnNames() {
+        let questionNames = [];
+        this.questions.forEach(q => {
+            questionNames.push(q.colName);
+        });
+        return questionNames;
+    }
 }
 
 module.exports = {

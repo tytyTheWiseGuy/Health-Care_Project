@@ -18,12 +18,16 @@ const { patientSurvey } = require("./surveyStr");
  */
 function holisticScore(surveyModel, textSurveyModel, facilityId, timeStart, timeEnd) {
     let score = 0;
+    let count = 0;
 
     surveys = surveyModel.findByFacility(facilityId);
     console.log(surveys);
     surveys.forEach(survey => {
+        count++;
         if(survey.moduleType == ModuleType.PatientSurvey) {  // TODO: Less arbitrary & include other module types
-            patientSurvey = textSurveyModel.getById(survey.patientID);
+            let patientSurvey = textSurveyModel.getById(survey.patientID);
+            console.log("Patient survey");
+            console.log(patientSurvey);
             let subscore = (  patientSurvey.responses[0] * 5
                     +   (patientSurvey.responses[1] == 1 * 5 + patientSurvey.responses[1] == 2 * 2 + patientSurvey.responses[1] == 4 * 1)
                     +   (4 - patientSurvey.responses[3])
@@ -41,13 +45,14 @@ function holisticScore(surveyModel, textSurveyModel, facilityId, timeStart, time
                     +   (4 - patientSurvey.responses[17])
                     +   (4 - patientSurvey.responses[19])
             );
+            console.log("SUBSCORE: " + subscore);
 
             score += subscore;
         }
     });
 
     // Divide by number => Compute mean
-    score /= surveys.length;
+    score /= Math.max(count, 1);
     return score;
 }
 
@@ -89,16 +94,22 @@ function holisticScoreTrendAll(surveyModel, healthFacilityModel, textSurveyModel
         // Compute avg for all facilities manually
         // Improbable TODO: Have the db handle this with a clever SQL query
         let avgScore = 0;
+        let count = 0;
         allFacilities.forEach(facility => {
-            avgScore += holisticScore(surveyModel, textSurveyModel, facility.ID, timeStart, new Date(timeStart.getTime()+step));
+            count++;
+            const val = holisticScore(surveyModel, textSurveyModel, facility.ID, timeStart, new Date(timeStart.getTime()+step));
+            avgScore += (val === NaN) ? 0 : val;
         });
-        avgScore /= allFacilities.length;
+        avgScore /= Math.max(count, 1);
+        
+        console.log("-- AVGSCORE -- -- -- " + avgScore);
 
         // Concat to list
-        retArr.concat([avgScore]);
+        retArr = [...retArr, avgScore];
         timeStart = new Date(timeStart.getTime()+step);
     }
 
+    console.log(retArr);
     return retArr;
 }
 

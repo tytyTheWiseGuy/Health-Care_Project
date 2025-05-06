@@ -318,12 +318,24 @@ app.get('/logout', (req, res, next) => {
   });
 
 // Load admin page:
-app.get('/admin', (req, res) => {
+//app.get('/admin', (req, res) => {
+app.get('/admin', ensureAuthenticated, (req, res) => {
+  const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
   // Get past week of trend
   const weekScores = holisticScoreTrendAll(surveyModel, healthFacModel, textSurveyModel, new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), 7);
-  console.log(weekScores);
-//app.get('/admin', ensureAuthenticated, (req, res) => {
-  res.render('admin', { active: 'admin', res, feedbacks: [] , series: weekScores});
+  let pairedSeries = {};
+  
+  let day = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+  let dows = [];
+
+  weekScores.forEach(weekScore => {
+    pairedSeries[daysOfWeek[day.getDay()]] = weekScore;
+    dows = [...dows, daysOfWeek[day.getDay()]];
+    day = new Date(day.getTime() + 24 * 60 * 60 * 1000);  // next day
+  });
+  res.render('admin', { active: 'admin', res, feedbacks: [] , dows: dows, series: weekScores});
 });
 
 // Load medical page:
@@ -396,14 +408,14 @@ app.post('/upload-csv', function(req, res) {
             let resp_arr_module = [];
             console.log(element);
 
-            baseSurvey.enumerateQuestionNames('en').forEach(
+            baseSurvey.enumerateColumnNames().forEach(
                 q => {
                     console.log(q);
                     resp_arr.push(element[q]);
                 }
             );
 
-            PatientModule.def.enumerateQuestionNames('en').forEach(
+            PatientModule.def.enumerateColumnNames().forEach(
                 q => {
                     console.log(q);
                     resp_arr_module.push(element[q]);

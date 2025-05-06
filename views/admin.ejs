@@ -74,8 +74,8 @@
         new Chartist.Line(
         '.ct-chart',
         {
-            series: <%= series %>,
-            labels: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            series: [ <%- JSON.stringify(series) %> ],
+            labels: [ <%- JSON.stringify(dows) %> ]
         },
         {
             showLabel: true
