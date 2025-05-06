@@ -130,6 +130,21 @@ const userAccountModel = new UserAccountModel(db);
  * Page Routes
  ********************************/
 
+app.get('/register', ensureAuthenticated, (req, res) => {
+    // Only admins should have access
+    if (req.user.userType !== 'admin') {
+      return res.redirect('/login');
+    }
+  
+    res.render('register', {
+      active: 'register',
+      res,
+    });
+  });
+
+
+  
+
 // Load index page:
 app.get('/', (req, res) => {
   res.render('index', { active: 'home', res });
@@ -236,45 +251,60 @@ app.get('/css/compiled.css', (req, res) => {
   res.send(compressedCss.css);
 });
 
-app.get('/create-medical-user', async (req, res) => {
+app.post('/register', ensureAuthenticated, async (req, res) => {
+    if (req.user.userType !== 'admin') {
+      return res.redirect('/login');
+    }
+  
+    const {
+      userName,
+      email,
+      phoneNumber,
+      password,
+      region,
+      dateOfBirth,
+      userType
+    } = req.body;
+  
     try {
-      const hashedPassword = await bcrypt.hash('medicalpass', 10);
-      const now = new Date().toISOString();
+      const existing = userAccountModel.findByPhone(phoneNumber);
+      if (existing) {
+        return res.render('register', {
+          active: 'register',
+          res,
+          errorMessage: 'A user with that phone number already exists.'
+        });
+      }
   
-      const stmt = db.prepare(`
-        INSERT INTO UserAccount (
-          dateCreated,
-          userName,
-          email,
-          region,
-          phoneNumber,
-          auth,
-          dateOfBirth,
-          userType,
-          adminId,
-          patientId
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `);
+      const hashed = await bcrypt.hash(password, 10);
+      const dateCreated = new Date().toISOString();
   
-      stmt.run(
-        now,
-        'Dr. Jane Doe',
-        'med2018414046@example.com', // ✅ Changed to a unique email
-        'New Jersey',
-        '2018414046',
-        hashedPassword,
-        '1985-09-12',
-        'med-fac',
-        null,
-        null
+      userAccountModel.create(
+        dateCreated,
+        userName,
+        email,
+        region,
+        phoneNumber,
+        hashed,
+        dateOfBirth,
+        userType
       );
   
-      res.send('✅ Medical user created successfully!');
+      res.render('register', {
+        active: 'register',
+        res,
+        successMessage: '✅ New user successfully registered.'
+      });
     } catch (err) {
-      console.error('❌ Error creating medical user:', err);
-      res.status(500).send('❌ Failed to create medical user.');
-    }
+  console.error('❌ Error registering new user:', err);  // FULL error, not just err.message
+  res.render('register', {
+    active: 'register',
+    res,
+    errorMessage: '❌ Failed to register user.'
   });
+}
+  });
+  
   
   
 
