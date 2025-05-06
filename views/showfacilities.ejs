@@ -3,19 +3,25 @@
 <%- contentFor('pageBody') %>
 
 <h1>Facilities</h1>
-    <table>
+<table class="table table-striped">
+    <thead>
         <tr>
             <th>Facility Name</th>
             <th>Region</th>
             <th>District</th>
         </tr>
-    
+    </thead>
+    <tbody>
         <% facilityMatches.forEach(fac => { %>
             <tr>
-                <td><%- fac.FacilityName %></td>
+                <td>
+                    <a href="/facilities/<%- fac.ID %>">
+                        <%- fac.FacilityName %>
+                    </a>
+                </td>
                 <td><%- fac.Region %></td>
                 <td><%- fac.District %></td>
             </tr>
-        <%}); %>    
-    </table>
-</pre>
+        <% }); %>
+    </tbody>
+</table>

@@ -17,6 +17,7 @@ const LocalStrategy = require('passport-local').Strategy;
 const { baseSurvey, patientSurvey } = require('./data/surveyStr.js');
 const csv = require('csv-parser');
 
+
 // ===========================
 // Model Imports
 // ===========================
@@ -41,6 +42,8 @@ const { holisticScoreTrendAll, avgWaitTime } = require('./data/reporting.js');
 const app = express();
 const PORT = process.env.PORT || 3001;
 const db = connectToDatabase();
+const healthFacilityModel = new HealthFacilityModel(db);
+
 const userAccountModel = new UserAccountModel(db);
 const surveyModel = new SurveyModel(db);
 const healthFacModel = new HealthFacilityModel(db);
@@ -244,6 +247,22 @@ app.get('/report', (req, res) => {
   });
 });
 
+app.get('/facilities/:id', ensureAuthenticated, (req, res) => {
+    const id = req.params.id;
+    const facility = healthFacilityModel.getById(id);
+    const feedbacks = []; // Later: get from reportModel if needed
+  
+    if (!facility) return res.status(404).send('Facility not found');
+  
+    console.log("Facility:", facility);
+
+    res.render('showfacilities', {
+      facilityMatches: [facility], // wrap in array so .forEach works
+      res
+    });
+  });
+  
+  
 app.get('/survey', (req, res) => {
   const lang = req.query.lang === 'sw' ? 'sw' : 'en';
   res.render('survey', { survey: patientSurvey, active: 'survey', lang: lang, res });

@@ -3,100 +3,94 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/chartist.js/latest/chartist.min.css">
 
-
 <%- contentFor('pageBody') %>
 <body class="bg-light">
-    <div class="container py-5">
-        <a href="/" class="btn btn-outline-secondary me-2">Back to Home</a>
-        <a href="/logout" class="btn btn-outline-danger">Logout</a>
-        <h1 class="text-center mb-4">Welcome, Admin</h1>
+  <div class="container py-5">
+    <a href="/" class="btn btn-outline-secondary me-2">Back to Home</a>
+    <a href="/logout" class="btn btn-outline-danger">Logout</a>
+    <h1 class="text-center mb-4">Welcome, Admin</h1>
 
-        <!-- Reports (Those Relevant to Admins) -->
-        <div class="card shadow mb-4">
-            <div class="card-header">At a Glance</div>
-            <div class="card-body row">
-                <div class="col-md-6">
-                    <h4>Average Holistic Score</h4>
-                    <div class="ct-chart"></div>
-                </div>
-                <div class="col-md-6">
-                    <h4>Average Wait Time</h4>
-                    <span><%- waittime %></span>
-                </div>
-            </div>
+    <!-- Reports -->
+    <div class="card shadow mb-4">
+      <div class="card-header">At a Glance</div>
+      <div class="card-body row">
+        <div class="col-md-6">
+          <h4>Average Holistic Score</h4>
+          <div class="ct-chart"></div>
         </div>
-
-        <!-- CSV Upload -->
-        <div class="card mb-4 shadow">
-            <div class="card-header">Upload CSV Data</div>
-            <div class="card-body">
-                <form action="/upload-csv" method="POST" enctype="multipart/form-data">
-                    <input type="file" name="csvFile" class="form-control mb-2" required>
-                    <button type="submit" class="btn btn-primary">Upload</button>
-                </form>
-            </div>
+        <div class="col-md-6">
+          <h4>Average Wait Time</h4>
+          <span><%- waittime %></span>
         </div>
-
-       <!-- Map Section -->
-       <div class="card mb-4 shadow">
-        <div class="card-header">Map</div>
-        <div class="card-body p-0"> <!-- Remove padding so map fills area -->
-            <div id="map" style="height: 400px; width: 100%;"></div>
-        </div>
+      </div>
     </div>
 
-        <!-- Feedback -->
-        <div class="card shadow">
-            <div class="card-header">Feedback</div>
-            <div class="card-body">
-                <% if (feedbacks.length > 0) { %>
-                    <ul class="list-group">
-                        <% feedbacks.forEach(feedback => { %>
-                            <li class="list-group-item"><%= feedback.message %></li>
-                        <% }) %>
-                    </ul>
-                <% } else { %>
-                    <p class="text-muted">No feedback submitted yet.</p>
-                <% } %>
-            </div>
-        </div>
+    <!-- CSV Upload -->
+    <div class="card mb-4 shadow">
+      <div class="card-header">Upload CSV Data</div>
+      <div class="card-body">
+        <form action="/upload-csv" method="POST" enctype="multipart/form-data">
+          <input type="file" name="csvFile" class="form-control mb-2" required>
+          <button type="submit" class="btn btn-primary">Upload</button>
+        </form>
+      </div>
     </div>
 
+    <!-- Map -->
+    <div class="card mb-4 shadow">
+      <div class="card-header">Map of Tanzania</div>
+      <div class="card-body p-0">
+        <div id="map" style="height: 400px; width: 100%;"></div>
+      </div>
+    </div>
 
-    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
-    <script>
-        const map = L.map('map').setView([-6.3690, 34.8888], 6); // 🇹🇿 Tanzania
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 18
-        }).addTo(map);
+    <!-- Feedback -->
+    <div class="card shadow">
+      <div class="card-header">Feedback</div>
+      <div class="card-body">
+        <% if (feedbacks.length > 0) { %>
+          <ul class="list-group">
+            <% feedbacks.forEach(feedback => { %>
+              <li class="list-group-item"><%= feedback.message %></li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="text-muted">No feedback submitted yet.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
 
-        const facilities = [
-      { name: "Muhimbili National Hospital", lat: -6.8035, lon: 39.2711 },
-      { name: "Bugando Medical Centre", lat: -2.5235, lon: 32.8932 },
-      { name: "Kilimanjaro Christian Medical Centre", lat: -3.2262, lon: 37.3262 },
-      { name: "Mbeya Zonal Referral Hospital", lat: -8.9090, lon: 33.4561 },
-      { name: "Benjamin Mkapa Hospital", lat: -6.1605, lon: 35.7450 }
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([-6.3690, 34.8888], 6); // Centered on Tanzania
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18
+    }).addTo(map);
+
+    const facilities = [
+      { id: 1, name: "Muhimbili National Hospital", lat: -6.8035, lon: 39.2711 },
+      { id: 2, name: "Bugando Medical Centre", lat: -2.5235, lon: 32.8932 },
+      { id: 3, name: "Kilimanjaro Christian Medical Centre", lat: -3.2262, lon: 37.3262 },
+      { id: 4, name: "Mbeya Zonal Referral Hospital", lat: -8.9090, lon: 33.4561 },
+      { id: 5, name: "Benjamin Mkapa Hospital", lat: -6.1605, lon: 35.7450 }
     ];
 
     facilities.forEach(facility => {
-        L.marker([facility.lat, facility.lon])
-    .addTo(map)
-    .bindPopup(`<b>${facility.name}</b><br><a href="/facilities/${facility.id}">View Reports</a>`);
-
+      L.marker([facility.lat, facility.lon])
+        .addTo(map)
+        .bindPopup(`<b>${facility.name}</b><br><a href="/facilities/${facility.id}">View Reports</a>`);
     });
-    </script>
+  </script>
 
-    <script src="https://cdn.jsdelivr.net/chartist.js/latest/chartist.min.js"></script>
-    <script>  // Generate reports
-        new Chartist.Line(
-        '.ct-chart',
-        {
-            series: [ <%- JSON.stringify(series) %> ],
-            labels: <%- JSON.stringify(dows) %>
-        },
-        {
-            showLabel: true
-        }
-        );
-    </script>
+  <script src="https://cdn.jsdelivr.net/chartist.js/latest/chartist.min.js"></script>
+  <script>
+    new Chartist.Line('.ct-chart', {
+      series: [ <%- JSON.stringify(series) %> ],
+      labels: <%- JSON.stringify(dows) %>
+    }, {
+      showLabel: true
+    });
+  </script>
 </body>
