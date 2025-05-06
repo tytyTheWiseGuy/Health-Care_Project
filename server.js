@@ -65,7 +65,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(i18n.init);
 app.use(fileUpload({ tempFileDir: '/tmp/', useTempFiles: true }));
-app.use(session({ secret: 'super-secret-key', resave: false, saveUninitialized: false }));
+app.use(session({ secret: 'super-secret-key', resave: false, saveUninitialized: false }));  // TODO: Generate random key for instance
 app.use(passport.initialize());
 app.use(passport.session());
 app.use(bodyParser.urlencoded({ extended: false }));
