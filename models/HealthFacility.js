@@ -28,18 +28,16 @@ class HealthFacilityModel {
     }
   
     // create... add a new facility
-    create(name, location) {
+    create(FacilityNumber, FacilityName, Latitude, Longitude, CommonName, Region, District, Council, Ward, Village, Street, PhysicalAddress, FacilityType, FacilityTypeCategory, OperatingStatus, Ownership, DateOpened, OfficialPhoneNumber, MTUHA, CTC_ID, msd_id, PostalAddress, OfficialEmail, Website) {
       try {
         const query = `INSERT INTO HealthFacility (
-          name,
-          location
-        ) VALUES (?, ?)`;
+          FacilityNumber, FacilityName, Latitude, Longitude, CommonName, Region, District, Council, Ward, Village, Street, PhysicalAddress, FacilityType, FacilityTypeCategory, OperatingStatus, Ownership, DateOpened, OfficialPhoneNumber, MTUHA, CTC_ID, msd_id, PostalAddress, OfficialEmail, Website
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
         const stmt = this.db.prepare(query);
-        const info = stmt.run(name, location);
+        const info = stmt.run(FacilityNumber, FacilityName, Latitude, Longitude, CommonName, Region, District, Council, Ward, Village, Street, PhysicalAddress, FacilityType, FacilityTypeCategory, OperatingStatus, Ownership, DateOpened, OfficialPhoneNumber, MTUHA, CTC_ID, msd_id, PostalAddress, OfficialEmail, Website);
         return {
           id: info.lastInsertRowid,
-          name,
-          location
+          FacilityNumber, FacilityName, Latitude, Longitude, CommonName, Region, District, Council, Ward, Village, Street, PhysicalAddress, FacilityType, FacilityTypeCategory, OperatingStatus, Ownership, DateOpened, OfficialPhoneNumber, MTUHA, CTC_ID, msd_id, PostalAddress, OfficialEmail, Website
         };
       } catch (error) {
         console.error('Error creating health facility:', error);

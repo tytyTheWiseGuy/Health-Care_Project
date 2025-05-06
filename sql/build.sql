@@ -127,9 +127,31 @@ create table ReportToHealthFacility (
 );
 
 create table HealthFacility (
-    ID        INTEGER PRIMARY KEY,
-    name      TEXT NOT NULL,
-    location  TEXT NOT NULL
+    ID                  INTEGER PRIMARY KEY,
+    FacilityNumber      TEXT NOT NULL,
+    FacilityName        TEXT NOT NULL,
+    Latitude            TEXT NOT NULL,
+    Longitude           TEXT NOT NULL,
+    CommonName          TEXT NOT NULL,
+    Region              TEXT NOT NULL,
+    District            TEXT NOT NULL,
+    Council             TEXT NOT NULL,
+    Ward                TEXT NOT NULL,
+    Village             TEXT NOT NULL,
+    Street              TEXT NOT NULL,
+    PhysicalAddress     TEXT NOT NULL,
+    FacilityType        TEXT NOT NULL,
+    FacilityTypeCategory    TEXT NOT NULL,
+    OperatingStatus     TEXT NOT NULL,
+    Ownership           TEXT NOT NULL,
+    DateOpened          TEXT NOT NULL,
+    OfficialPhoneNumber     TEXT,
+    MTUHA               TEXT,
+    CTC_ID              TEXT,
+    msd_id              TEXT,
+    PostalAddress       TEXT,
+    OfficialEmail       TEXT,
+    Website             TEXT
 );
 
 create table HealthService (
