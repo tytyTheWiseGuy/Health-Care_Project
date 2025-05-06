@@ -24,6 +24,7 @@ const UserAccountModel = require('./models/UserAccountModel.js');
 const { Survey, ModuleType } = require('./data/survey');
 const SurveyModel = require('./models/Survey');
 const { SurveyDef, SurveyResponse } = require('./data/survey.js');
+const RedFlagSystem = require('./data/redFlag');
 const { AuditModule, PatientModule, WebSurveyModule } = require('./data/module.js');
 const PatientModuleModel = require('./models/PatientModule.js');
 const config = require('./config');
@@ -227,7 +228,20 @@ app.get('/medical', ensureAuthenticated, (req, res) => {
 
 app.get('/report', (req, res) => {
   const allSurveys = surveyModel.findAll();
-  res.render('report', { active: 'report', res, surveys: allSurveys });
+  const redFlag = new RedFlagSystem({
+    individualRating: 3,
+    averageRating: 3.5,
+    consecutiveLowRatings: 2
+  });
+  
+  const flagResults = redFlag.checkSurveyResponses(allSurveys);
+  
+  res.render('report', {
+    active: 'report',
+    res,
+    surveys: allSurveys,
+    flagResults: flagResults
+  });
 });
 
 app.get('/survey', (req, res) => {

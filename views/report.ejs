@@ -9,9 +9,52 @@
   .ct-chart2 {
     height: 300px;
   }
+  .red-flag-warning {
+    background-color: #fff3f3;
+    border-left: 4px solid #dc3545;
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 4px;
+  }
+  .red-flag-warning h4 {
+    color: #dc3545;
+    margin-top: 0;
+  }
+  .flagged-survey {
+    background-color: #fff8e6;
+    border: 1px solid #ffd700;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 4px;
+  }
 </style>
 
 <%- contentFor('pageBody') %>
+
+<% if (flagResults && flagResults.needsAttention) { %>
+<div class="red-flag-warning">
+    <h4>⚠️ Attention Required</h4>
+    <p><%= flagResults.reason %></p>
+    <% if (flagResults.averageRating < 3.5) { %>
+        <p>Current average rating: <%= flagResults.averageRating.toFixed(2) %></p>
+    <% } %>
+</div>
+
+<% if (flagResults.flaggedSurveys && flagResults.flaggedSurveys.length > 0) { %>
+    <h4>Flagged Surveys</h4>
+    <% flagResults.flaggedSurveys.forEach(survey => { %>
+        <div class="flagged-survey">
+            <p><strong>Survey ID:</strong> <%= survey.surveyId %></p>
+            <p><strong>Reason:</strong> <%= survey.reason %></p>
+            <% if (survey.lowRatings && survey.lowRatings.length > 0) { %>
+                <p><strong>Low Ratings:</strong> <%= survey.lowRatings.join(', ') %></p>
+            <% } %>
+        </div>
+    <% }); %>
+<% } %>
+<% } else { %>
+  <div class="alert alert-success">No red flags detected!</div>
+<% } %>
 
 <h3>All Data</h3>
 <pre>
