@@ -3,16 +3,8 @@
  * Such reports will include overall satisfaction ratings, wait times, etc
  */
 
-const PatientModuleModel = require("../models/PatientModule");
-const SurveyModel = require("../models/Survey");
-const { PatientModule } = require("./module");
 const { ModuleType } = require("./survey");
 const { patientSurvey } = require("./surveyStr");
-
-
-const surveyModel = new SurveyModel(db);
-const textSurveyModel = new PatientModuleModel(db);
-
 
 /**
  * Generates a numeric score for a facility over a given time range,
@@ -22,14 +14,14 @@ const textSurveyModel = new PatientModuleModel(db);
  * @param {Date} timeStart 
  * @param {Date} timeEnd 
  * 
- * @returns {number} Score for this facility over this time range
+ * @returns {Number} Total score for this facility over this time range
  */
-function holisticScore(facilityId, timeStart, timeEnd) {
-    // TODO: Incorporate start, end time
+function holisticScore(surveyModel, textSurveyModel, facilityId, timeStart, timeEnd) {
     let score = 0;
 
     surveys = surveyModel.findByFacility(facilityId);
-    survey.forEach(survey => {
+    console.log(surveys);
+    surveys.forEach(survey => {
         if(survey.moduleType == ModuleType.PatientSurvey) {  // TODO: Less arbitrary & include other module types
             patientSurvey = textSurveyModel.getById(survey.patientID);
             let subscore = (  patientSurvey.responses[0] * 5
@@ -58,3 +50,56 @@ function holisticScore(facilityId, timeStart, timeEnd) {
     score /= surveys.length;
     return score;
 }
+
+/**
+ * Runs a report of a given facility
+ * @param {Number} facilityId id code for the facility
+ * @param {Date} timeStart Time to go back to
+ * @param {Number} numPoints Number of points to return
+ * 
+ * @returns {Array[Number]} An array of scores for the given time range
+ */
+function holisticScoreTrend(surveyModel, textSurveyModel, facilityId, timeStart, numPoints) {
+    let retArr = [];
+    let step = (Date.now() - timeStart) / numPoints;
+
+    while(timeStart < Date.now()) {
+        retArr.concat([holisticScore(surveyModel, textSurveyModel, facilityId, timeStart, timeStart+step)]);
+        timeStart += step;
+    }
+
+    return retArr;
+}
+
+/**
+ * Runs a report, averaged between all facilities
+ * @param {Date} timeStart Time to go back to
+ * @param {Number} numPoints Number of points to return
+ * 
+ * @returns {Array[Number]} An array of scores for the given time range
+ */
+function holisticScoreTrendAll(surveyModel, healthFacilityModel, textSurveyModel, timeStart, numPoints) {
+    let retArr = [];
+    let step = (new Date(Date.now()).getTime() - new Date(timeStart).getTime()) / numPoints;
+
+    // Set of all facilities
+    let allFacilities = healthFacilityModel.getAll();
+
+    while(new Date(timeStart) < Date.now()) {
+        // Compute avg for all facilities manually
+        // Improbable TODO: Have the db handle this with a clever SQL query
+        let avgScore = 0;
+        allFacilities.forEach(facility => {
+            avgScore += holisticScore(surveyModel, textSurveyModel, facility.ID, timeStart, new Date(timeStart.getTime()+step));
+        });
+        avgScore /= allFacilities.length;
+
+        // Concat to list
+        retArr.concat([avgScore]);
+        timeStart = new Date(timeStart.getTime()+step);
+    }
+
+    return retArr;
+}
+
+module.exports = {holisticScore, holisticScoreTrend, holisticScoreTrendAll};

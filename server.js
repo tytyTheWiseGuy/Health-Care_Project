@@ -27,12 +27,16 @@ const { connectToDatabase } = require('./database');
 
 const fileUpload = require('express-fileupload');
 const PatientModuleModel = require('./models/PatientModule.js');
+const HealthFacilityModel = require('./models/HealthFacility.js');
+const { holisticScoreTrendAll } = require('./data/reporting.js');
 
 // Create Express app and setup DB
 const app = express();
 const PORT = process.env.PORT || 3001;
 const db = connectToDatabase();
 const surveyModel = new SurveyModel(db);
+const healthFacModel = new HealthFacilityModel(db);
+const textSurveyModel = new PatientModuleModel(db);
 const stmt = db.prepare("PRAGMA table_info(UserAccount)");
 console.log("📋 UserAccount Table Structure:", stmt.all());
 
@@ -254,7 +258,10 @@ app.get('/logout', (req, res, next) => {
 // Load admin page:
 // app.get('/admin', ensureAuthenticated, (req, res) => {
 app.get('/admin', (req, res) => {
-  res.render('admin', { active: 'admin', res, feedbacks: [] });
+  // Get past week of trend
+  const weekScores = holisticScoreTrendAll(surveyModel, healthFacModel, textSurveyModel, new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), 7);
+  console.log(weekScores);
+  res.render('admin', { active: 'admin', res, feedbacks: [] , series: weekScores});
 });
 
 // Load medical page:
@@ -331,12 +338,13 @@ app.post('/upload-csv', function(req, res) {
             surveyModel.create(survey);
         });
 
-        res.render('admin', {
-            active: 'admin',
-            res: res,
-            feedbacks: [],
-            successMessage: 'Data uploaded!'
-        });
+        res.redirect('/admin')
+        // res.render('admin', {
+        //     active: 'admin',
+        //     res: res,
+        //     feedbacks: [],
+        //     successMessage: 'Data uploaded!'
+        // });
     });
 });
 
