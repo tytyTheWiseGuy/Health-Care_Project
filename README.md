@@ -25,3 +25,10 @@ This project uses Bootstrap for frontend styling.
 Stylesheets are compiled using SASS when the server is initialized.
 
 SQLite is used for the database.
+
+## My Contributions
+This project was developed collaboratively with a small team.
+
+I was responsible for:
+- Designing and implementing the UX/UI for the game interface, focusing on usability, visual clarity, and responsive layout
+- Integrating SQLite for data persistence, including database schema design and storage of game-related data
